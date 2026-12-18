@@ -1,0 +1,44 @@
+{ A private stored import must keep its origin through closed relay routines. }
+type Main = module imports (var IO, var systemZone)
+ type TestCell = module exports (var value)
+  var value: SignedInt := 42
+  invariant (value >= 0)
+ end TestCell
+ type TestPool = module imports (TestCell, var systemZone) exports (var cells, var link)
+  var cells: checkable collection of TestCell
+  var link: ^cells := cells.nil
+  initially imports (var cells, var link, var systemZone) begin
+   cells.New(link)
+  end start
+ end TestPool
+ var pools: array 1 .. 2 of TestPool
+ initially imports (TestPool, var pools, var IO, var systemZone) begin
+  var first: SignedInt := 1
+  var second: SignedInt := 2
+  begin
+   bind (var selectedReceiver to pools(first), var selectedItem to pools(second).link^.value)
+   type TestInspector = module imports (TestPool, var selectedItem)
+    exports (Inspect)
+    var stamp: SignedInt := 1
+    procedure Inspect(var whole: TestPool) =
+     imports (TestPool, var selectedItem) begin selectedItem := 43 end Inspect
+    invariant (stamp >= 0)
+   end TestInspector
+   var inspector: TestInspector
+   second := 3 - second
+   begin
+   type SavedInspector = inspector.ItsType
+   var restored: SavedInspector
+   procedure Relay(var whole: TestPool) = imports (TestPool, restored)
+    begin restored.Inspect(whole) end Relay
+   procedure RelayAgain(var whole: TestPool) = imports (TestPool, Relay)
+    begin Relay(whole) end RelayAgain
+   procedure RelayThird(var whole: TestPool) = imports (TestPool, RelayAgain)
+    begin RelayAgain(whole) end RelayThird
+   RelayThird(selectedReceiver)
+   IO.WriteLn(selectedItem, ' ', selectedReceiver.link^.value)
+   end
+  end
+  pools(1).cells.Free(pools(1).link) pools(2).cells.Free(pools(2).link)
+ end start
+end Main

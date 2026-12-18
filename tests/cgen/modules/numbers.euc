@@ -1,0 +1,10 @@
+include Helpers from 'helpers.euc'
+type TestNumbers = module
+    imports (Helpers)
+    exports (Answer, TestWord with (:=, Ord))
+    type TestWord = SignedInt
+    const answerValue := Helpers.Double(21)
+    function Answer returns result: TestWord = imports (answerValue) begin
+        return (answerValue)
+    end Answer
+end TestNumbers

@@ -1,0 +1,6 @@
+type Application = module
+    procedure run(value: Integer) =
+        begin
+            var value: SignedInt;
+        end run;
+end Application

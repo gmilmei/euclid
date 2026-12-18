@@ -1,0 +1,7 @@
+type Main = module imports (var IO)
+type Scan = module imports (var IO) exports (value, stop, Next) var value: SignedInt := 1 var stop: Boolean := false procedure Next = imports (var value, var stop) begin value := value + 1 stop := value > 3 end Next finally imports (var IO) begin IO.WriteLn(0) end finish end Scan
+initially imports (var IO, Scan) begin
+for item in Scan loop IO.WriteLn(item) end loop
+end start
+
+end Main

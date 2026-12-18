@@ -1,0 +1,7 @@
+type TestBox = module exports (:=, var value) const n := 99 var value: Boolean := true end TestBox type Main = machine dependent module imports (TestBox, var systemZone)
+converter Encode(TestBox) returns UnsignedInt
+initially imports (TestBox, Encode, var systemZone) begin
+
+end start
+
+end Main

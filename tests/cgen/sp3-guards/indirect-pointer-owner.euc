@@ -1,0 +1,36 @@
+type Main = module imports (var IO, var systemZone)
+  initially imports (var IO, var systemZone) begin
+    var cells: counted collection of SignedInt
+    pervasive type TestLink = ^cells
+    var pointer: TestLink := cells.nil
+    cells.New(pointer)
+    pointer^ := 42
+    begin
+      type TestOuter(initial: TestLink) = module
+          exports (:=, Make, TestChild with (:=, Read))
+        const number := initial
+        function Get returns result: TestLink = imports (number)
+          begin
+            return (number)
+          end Get
+        type TestChild = module imports (Get) exports (:=, Read)
+          function Read returns result: SignedInt = imports (Get)
+            begin
+              const saved := Get
+              return (saved^)
+            end Read
+        end TestChild
+        function Make returns result: TestChild =
+          begin
+          end Make
+      end TestOuter
+      function Build(seed: TestLink) returns result: TestOuter(seed) =
+        begin
+        end Build
+      const owner := Build(pointer)
+      const saved := owner.Make
+      IO.WriteLn(saved.Read)
+    end
+    IO.WriteLn(pointer^.refCount)
+  end start
+end Main

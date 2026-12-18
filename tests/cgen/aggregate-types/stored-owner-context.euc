@@ -1,0 +1,47 @@
+type Holder(seed, width: Integer) = module
+  exports (:=, Row with (:=, =, IndexType with (:=, =, first, last), ComponentType),
+           Item with (:=, =, tag, var value, var data))
+  var matrix: array 1 .. 2 of array 1 .. width of SignedInt
+  type Payload = record
+    const tag := seed
+    var value: SignedInt := seed
+    var data: array 1 .. width of SignedInt
+  end Payload
+  var sample: Payload
+  type Row = matrix.ComponentType
+  type Item = sample.ItsType
+initially imports (var matrix, var sample, seed) begin
+  for outerIndex in matrix.IndexType loop
+    for index in matrix(outerIndex).IndexType loop matrix(outerIndex)(index) := seed end loop
+  end loop
+  for index in sample.data.IndexType loop sample.data(index) := seed end loop
+end start
+end Holder
+
+type Main = module imports (Holder)
+initially imports (Holder) begin
+  function Create(seed, width: Integer) returns result: Holder(seed, width) = begin end Create
+  var input: SignedInt := 3
+  const width := input
+  const first := Create(42, width)
+  const second := Create(27, 5)
+  type SavedRow = first.Row
+  type SavedItem = first.Item
+  var values: SavedRow
+  var other: second.Row
+  var item, copy: SavedItem
+  function Echo(value: SavedItem) returns result: SavedItem = begin return (value) end Echo
+  procedure Change(var value: SavedItem) = begin value.value := 77 end Change
+  procedure Inspect(context: Holder(42, width), readonly value: context.Item) =
+    imports (Holder) begin assert (value.tag = 42) end Inspect
+  input := 99
+  assert (values.IndexType.last = 3 and other.IndexType.last = 5)
+  values(3) := item.value
+  other(5) := 27
+  for index in item.data.IndexType loop item.data(index) := index end loop
+  Change(item)
+  copy := Echo(item)
+  Inspect(first, copy)
+  assert (copy.value = 77 and copy.tag = 42 and copy.data(3) = 3)
+  assert (values(3) = 42 and other(5) = 27)
+end start end Main

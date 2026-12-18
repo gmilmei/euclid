@@ -1,0 +1,50 @@
+type Main = module
+    imports (var IO)
+    type TestPoint = record
+        var x, y: SignedInt
+    end TestPoint
+    type TestSample = record
+        const width := 2
+        var points: array 1 .. width of TestPoint
+    end TestSample
+    procedure read(var sample: TestSample) =
+        imports (var IO)
+        begin
+            for i in sample.points.IndexType loop
+                IO.Read(sample.points(i).x, sample.points(i).y)
+            end loop
+        end read
+    function double(sample: TestSample) returns result: TestSample =
+        begin
+            for i in sample.points.IndexType loop
+                result.points(i).x := sample.points(i).x * 2
+                result.points(i).y := sample.points(i).y * 2
+            end loop
+        end double
+    initially
+        imports (var IO, TestSample, read, double)
+        begin
+            var requested: SignedInt
+            IO.Read(requested)
+            begin
+                const length := requested
+                var samples: array 1 .. length of TestSample
+                for i in samples.IndexType loop
+                    read(samples(i))
+                end loop
+                begin
+                    const saved := samples
+                    for i in samples.IndexType loop
+                        samples(i) := double(saved(i))
+                        assert (samples(i).width = 2)
+                        for j in samples(i).points.IndexType loop
+                            if i > 1 or j > 1 then IO.Write(' ') end if
+                            IO.Write(samples(i).points(j).x, ' ',
+                                     samples(i).points(j).y)
+                        end loop
+                    end loop
+                    IO.WriteLn
+                end
+            end
+        end start
+end Main

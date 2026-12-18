@@ -1,0 +1,42 @@
+type Main = module imports (var IO)
+  { Native storage, argument snapshots and user calls without replay. }
+  type TestRow = array 1 .. 3 of SignedInt
+  type TestFlags = set of 1 .. 8
+  type TestEntry = record
+    var row: TestRow
+    var flags: TestFlags
+  end TestEntry
+  function Next(value: SignedInt) returns result: SignedInt =
+    begin
+    return (value)
+  end Next
+  function Make(value: SignedInt) returns result: TestEntry =
+    imports (TestFlags) begin
+    for index in result.row.IndexType loop result.row(index) := value + index end loop
+    result.flags := TestFlags(1, 3, 8)
+  end Make
+  function Sum(entry: TestEntry) returns result: SignedInt = begin
+    var total: SignedInt := 0
+    for index in entry.row.IndexType loop total := total + entry.row(index) end loop
+    return (total)
+  end Sum
+  initially imports (TestEntry, Make, Sum, Next, var IO) begin
+    var first: TestEntry := Make(Next(10))
+    var second: TestEntry
+    second := first
+    begin
+      const saved := second
+      var hits: SignedInt := 0
+      second.row(2) := 99
+      for item in saved.flags loop hits := hits + item end loop
+      IO.WriteLn(Sum(saved), ' ', hits)
+    end
+    begin not checked
+      assert (Next(0) = 1)
+    end
+    begin checked
+      assert (Next(1) = 1)
+    end
+    IO.WriteLn('done ', second.row(2))
+  end start
+end Main

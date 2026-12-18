@@ -1,0 +1,2 @@
+type First = array of SignedInt;
+type Second = set Integer

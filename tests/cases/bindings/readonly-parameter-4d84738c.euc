@@ -1,0 +1,7 @@
+type Main = module
+procedure check(readonly n: SignedInt) = begin assert (n = 3) end check
+initially imports (check) begin
+var x: SignedInt := 3 check(x)
+end start
+
+end Main

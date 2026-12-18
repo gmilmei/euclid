@@ -1,0 +1,37 @@
+type Main = module
+    imports (var IO)
+    procedure fill(n: Integer, var values: array 1 .. n of SignedInt) =
+        begin
+            for i in 1 .. n loop
+                values(i) := 14
+            end loop
+        end fill
+    procedure check(n: Integer, readonly values: array 1 .. n of SignedInt) =
+        begin
+            for i in 1 .. n loop
+                assert (values(i) = 14)
+            end loop
+        end check
+    function total(n: Integer, values: array 1 .. n of SignedInt)
+        returns result: SignedInt =
+        begin
+            var sum: SignedInt := 0
+            for i in 1 .. n loop
+                sum := sum + values(i)
+            end loop
+            return (sum)
+        end total
+    initially
+        imports (var IO, fill, check, total)
+        begin
+            var requested: SignedInt
+            IO.Read(requested)
+            begin
+                const length := requested
+                var values: array 1 .. length of SignedInt
+                fill(length, values)
+                check(length, values)
+                IO.WriteLn(total(length, values))
+            end
+        end start
+end Main

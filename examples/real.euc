@@ -1,0 +1,12 @@
+{ Compile with --enable-real. Conversions between Integer and Real are explicit. }
+type Main = module
+    imports (RealMath, var IO)
+
+    initially
+        imports (RealMath, var IO)
+    begin
+        const hypotenuse := RealMath.Hypot(3.0, 4.0)
+        const whole := RealMath.ToSigned(hypotenuse)
+        IO.WriteLn('hypotenuse=', hypotenuse, ', integer=', whole)
+    end start
+end Main

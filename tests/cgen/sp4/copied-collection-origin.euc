@@ -1,0 +1,39 @@
+{ Copy bindings before releasing both levels of original collection storage. }
+type Main = module imports (var IO, var systemZone)
+ type TestValue = module exports (:=, Read, Probe)
+  const initial: array 1 .. 2 of SignedInt := (42, 17)
+  var values: array 1 .. 2 of SignedInt := initial
+  var index: SignedInt := 1
+  bind var alias to values(index)
+  procedure Compare(var other: checkable collection of SignedInt,
+                    readonly item: SignedInt) = begin end Compare
+  procedure Probe(var other: checkable collection of SignedInt) =
+   imports (Compare, alias) begin Compare(other, alias) end Probe
+  function Read returns result: SignedInt =
+   imports (alias) begin return (alias) end Read
+  initially imports (var index) begin
+   index := 2
+  end start
+ end TestValue
+ type TestLeaf = module imports (TestValue, var systemZone) exports (var cells, var link, var value)
+  var cells: checkable collection of TestValue
+  var link: ^cells := cells.nil
+  var value: SignedInt := 42
+  initially imports (var cells, var link, var systemZone) begin cells.New(link) end start
+ end TestLeaf
+ type TestBranch = module imports (TestLeaf, var systemZone) exports (var cells, var link)
+  var cells: checkable collection of TestLeaf
+  var link: ^cells := cells.nil
+  initially imports (var cells, var link, var systemZone) begin cells.New(link) end start
+ end TestBranch
+ var pools: array 1 .. 2 of TestBranch
+ initially imports (TestValue, var pools, var IO, var systemZone) begin
+  var second: SignedInt := 1
+  var unrelated: checkable collection of SignedInt
+  const saved := pools(second).link^.link^
+  pools(1).link^.cells.Free(pools(1).link^.link)
+  pools(2).link^.cells.Free(pools(2).link^.link)
+  pools(1).cells.Free(pools(1).link) pools(2).cells.Free(pools(2).link)
+  saved.Probe(unrelated) IO.WriteLn(saved.Read)
+ end start
+end Main

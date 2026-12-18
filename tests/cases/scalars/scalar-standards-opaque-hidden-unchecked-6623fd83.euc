@@ -1,0 +1,7 @@
+type TestA = module exports (TestT) type TestT = (red, blue) end TestA type Main = module imports (TestA)
+
+initially imports (TestA) begin
+const x := TestA.TestT.Val(1)
+end start
+
+end Main

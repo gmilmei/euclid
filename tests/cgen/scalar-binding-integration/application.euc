@@ -1,0 +1,22 @@
+include TestWrapper from 'wrapper.euc'
+
+type Main = module
+    imports (TestWrapper)
+
+    function Make(n: Integer) returns result: TestWrapper(n) = begin
+        result.Set(2)
+    end Make
+
+    procedure Fill(n: Integer, var value: 1 .. n) = begin
+        value := n
+    end Fill
+
+    initially imports (TestWrapper, Make, Fill) begin
+        const saved := Make(3)
+        var first, second: saved.ItsType
+        first.Set(2)
+        second := first
+        second.Set(3)
+        assert (saved.Read = 2 and first.Read = 2 and second.Read = 3)
+    end start
+end Main

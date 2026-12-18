@@ -1,0 +1,41 @@
+type Main = module imports (var IO)
+  procedure Decode(var input: IO.TextFile, var value: SignedInt,
+                   var state: IO.Status) = begin
+    input.Read(value, state)
+  end Decode
+  function Word returns result: String(2) = begin
+    return ('Hi')
+  end Word
+initially imports (var IO, Decode, Word) begin
+  var streams: array 1 .. 2 of IO.TextFile
+  var states: array 1 .. 2 of IO.Status
+  var decoded: SignedInt := 0
+  var maximum: SignedInt := 9
+  const ceiling := maximum
+  type TestBox(high: Integer) = record var value: 0 .. high var count: SignedInt end TestBox
+  var box: TestBox(9)
+  var digit: 0 .. ceiling := 7
+  var buffer: String(2)
+  function Index returns result: SignedInt = begin return (1) end Index
+  streams(1).OpenWrite('references.txt', states(1))
+  streams(Index).Write(Index, states(1))
+  streams(1).WriteLn(states(1))
+  streams(1).Write(Word, states(1))
+  streams(1).WriteLn(states(1))
+  streams(1).Write('42 42', states(1))
+  streams(1).Close(states(1))
+  streams(1).OpenRead('references.txt', states(1))
+  Decode(streams(1), decoded, states(1))
+  assert (states(1).kind = IO.Ok and decoded = 1)
+  streams(1).ReadLn(states(1))
+  streams(1).ReadLine(buffer, box.count, states(1))
+  assert (states(1).kind = IO.Ok and box.count = 2)
+  assert (buffer(1) = $H and buffer(2) = $i)
+  box.value := 7
+  streams(1).Read(box.value, states(1))
+  assert (states(1).kind = IO.RangeError and box.value = 7)
+  streams(1).Read(digit, states(1))
+  assert (states(1).kind = IO.RangeError and digit = 7)
+  streams(1).Close(states(1))
+  IO.WriteLn('file references passed')
+end start end Main

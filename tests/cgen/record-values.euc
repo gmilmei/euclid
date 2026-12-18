@@ -1,0 +1,49 @@
+type Main = module
+    imports (var IO)
+    function calculate(seed: Integer) returns result: SignedInt =
+        begin
+            type TestPoint = record
+                const tag := seed
+                var x: SignedInt := seed
+                var y: SignedInt := x * 2
+            end TestPoint
+            type TestPacket = record
+                var points: array 1 .. 2 of TestPoint
+                var label: String(2) := 'OK'
+            end TestPacket
+            function create(length: Integer)
+                returns createResult: array 1 .. length of TestPacket =
+                begin
+                end create
+            function measure(value: TestPacket) returns measureResult: SignedInt =
+                begin
+                    return (value.points(1).x + value.points(2).y)
+                end measure
+            procedure update(var destination: TestPacket, readonly source: TestPacket) =
+                begin
+                    destination.points(1).x := source.points(2).y
+                end update
+            const original := create(2)
+            var copies: array 1 .. 2 of TestPacket := original
+            var referenceCopy: array 1 .. 2 of TestPacket := original
+            bind (var first to copies(1), readonly second to copies(2))
+            procedure touch =
+                imports (var first, referenceCopy, update)
+                begin
+                    update(first, referenceCopy(2))
+                end touch
+            touch
+            assert (original(1).points(1).x = seed)
+            assert (second.points(1).x = seed)
+            assert (first.points(1).tag = seed)
+            assert (first.label = 'OK')
+            return (measure(first))
+        end calculate
+    initially
+        imports (var IO, calculate)
+        begin
+            var input: SignedInt
+            IO.Read(input)
+            IO.WriteLn(calculate(input))
+        end start
+end Main

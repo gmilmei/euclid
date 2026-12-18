@@ -1,0 +1,10 @@
+type Main = module imports (var IO)
+
+initially imports (var IO) begin
+var input: SignedInt := 2 const width := input type TestR = record var data:
+array 1 .. width of SignedInt var limit: SignedInt := data.IndexType.last end
+TestR type TestBox = record var items: array 1 .. width of TestR end TestBox
+var item: TestBox IO.WriteLn(item.items(2).limit)
+end start
+
+end Main

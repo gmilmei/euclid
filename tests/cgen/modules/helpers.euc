@@ -1,0 +1,22 @@
+type Helpers = module
+    exports (Double)
+    function Double(value: Integer) returns result: SignedInt = begin
+        return (value * 2)
+    end Double
+end Helpers
+
+type TestUnused = module
+    initially begin assert (false) end start
+    finally begin assert (false) end finish
+end TestUnused
+
+type Unselected = module
+    var state: SignedInt := 21
+    procedure ReadState = imports (state) begin
+        assert (state = 21)
+    end ReadState
+    function Divide(value: Integer) returns result: SignedInt = begin
+        return (1 div value)
+    end Divide
+    const impossible := Divide(0)
+end Unselected

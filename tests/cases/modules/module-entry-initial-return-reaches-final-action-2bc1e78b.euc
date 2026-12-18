@@ -1,0 +1,7 @@
+type Main = module imports (var IO)
+
+initially begin
+return assert (false)
+end start
+finally imports (var IO) begin IO.WriteLn(42) end finish
+end Main

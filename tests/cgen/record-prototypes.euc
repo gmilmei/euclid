@@ -1,0 +1,56 @@
+type Main = module
+    imports (var IO)
+    type TestPoint(seed: Integer) = record
+        const tag := seed
+        var x: SignedInt := seed
+        var y: SignedInt := x * 2
+    end TestPoint
+    type TestPacket(length: Integer) = record
+        var points: array 1 .. length of TestPoint(length)
+        var label: String(length)
+        var derived: SignedInt := points(1).y
+    end TestPacket
+    type Short = TestPacket(2)
+    function create returns result: Short =
+        begin
+            result.label := 'OK'
+        end create
+    function sum(value: TestPacket(2)) returns sumResult: SignedInt =
+        begin
+            assert (value.length = 2)
+            return (value.points(1).x + value.points(2).y + value.derived)
+        end sum
+    procedure update(var destination: Short, readonly source: TestPacket(2)) =
+        begin
+            destination.points(1).x := source.points(2).y
+        end update
+    initially
+        imports (var IO, TestPoint, TestPacket, Short, create, sum, update)
+        begin
+            const original := create
+            var first: Short := original
+            var second: TestPacket(2) := original
+            var other: TestPacket(3)
+            const literal: TestPoint(2) := (2, 21, 42)
+            procedure touch =
+                imports (var first, second, update)
+                begin
+                    update(first, second)
+                end touch
+            other.label := 'END'
+            touch
+            assert (original.points(1).x = 2)
+            assert (second.points(1).x = 2)
+            begin
+                bind var selected to first.points(1)
+                assert (selected.x = 4)
+                assert (selected.tag = 2)
+            end
+            assert (other.points(3).tag = 3)
+            assert (other.derived = 6)
+            assert (other.length = 3)
+            assert (literal.x = 21 and literal.y = 42)
+            assert (first.label = 'OK')
+            IO.WriteLn(sum(first), ' ', sum(second), ' ', other.points.size)
+        end start
+end Main

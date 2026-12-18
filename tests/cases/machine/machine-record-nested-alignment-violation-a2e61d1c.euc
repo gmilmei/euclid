@@ -1,0 +1,7 @@
+type Main = machine dependent module
+type TestInner = machine dependent record aligned mod 64 var value(at 0 bits 0 .. 5): 0 .. 63 := 42 end TestInner type TestOuter = machine dependent record var data(at 1): TestInner end TestOuter
+initially imports (TestOuter) begin
+var a: TestOuter
+end start
+
+end Main

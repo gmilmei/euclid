@@ -1,0 +1,7 @@
+type Main = module
+type TestSmall = 1 .. 3 procedure fill(var n: SignedInt) = begin n := 4 end fill
+initially imports (TestSmall, fill) begin
+var x: TestSmall := 1 fill(x)
+end start
+
+end Main

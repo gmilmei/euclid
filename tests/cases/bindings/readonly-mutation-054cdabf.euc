@@ -1,0 +1,7 @@
+type Main = module
+procedure p(readonly n: SignedInt) = begin n := 1 end p
+initially begin
+
+end start
+
+end Main

@@ -1,0 +1,6 @@
+{ Pending C09-F7: a manifest constant must have initialized components. }
+type Main = module
+type Box(key: Integer) = module exports(Value with(:=, =), seed) type Value = array 1 .. 1 of SignedInt const seed: Value := (1) end Box
+initially imports (Box) begin
+assert(Box(1).seed = Box(1).seed)
+end start end Main

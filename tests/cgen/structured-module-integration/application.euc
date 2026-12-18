@@ -1,0 +1,27 @@
+include TestSamples from 'samples.euc'
+
+type Main = module
+    imports (TestSamples, var IO)
+    function Build(lower: Integer, marker: Integer)
+        returns result: TestSamples(lower, marker) = begin
+    end Build
+    initially imports (Build, var IO) begin
+        var input: SignedInt
+        IO.Read(input)
+        begin
+            const saved := Build(input, input + 7)
+            var live, copy: saved.ItsType
+            function Observe returns result: SignedInt = imports (saved) begin
+                return (saved.Total + saved.Metadata)
+            end Observe
+            live := saved
+            copy := saved
+            live.Set(input, 99)
+            assert (saved.Total = 63 and copy.Total = 63 and live.Total = 141)
+            assert (saved.Metadata = 2 * (input + 7))
+            assert (copy.Metadata = 2 * (input + 7))
+            assert (Observe = 63 + 2 * (input + 7))
+            IO.WriteLn(saved.Total, ' ', copy.Total, ' ', live.Total, ' ', saved.Metadata)
+        end
+    end start
+end Main

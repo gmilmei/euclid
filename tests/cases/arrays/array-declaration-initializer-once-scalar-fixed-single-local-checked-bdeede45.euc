@@ -1,0 +1,12 @@
+type Main = module
+    initially begin
+        function Make(n: Integer) returns r: array 1 .. 2 of SignedInt =
+
+            begin
+                for i in r.IndexType loop r(i) := n end loop
+            end Make
+        var seed: array 1 .. 2 of SignedInt := Make(2)
+        const copy: seed.ItsType := Make(2)
+        assert (copy(2) = 2)
+    end start
+end Main

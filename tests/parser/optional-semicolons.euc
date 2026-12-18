@@ -1,0 +1,52 @@
+{Semicolons may be omitted on the same line and across line breaks.}
+include Runtime from 'runtime.euc'
+type Index = 1 .. 20
+type Row = record
+    var value: Index
+end Row
+type Device = machine dependent record aligned mod 8
+    var status(at 0 bits 0 .. 7): Index
+end Device
+type Variant = record
+    case tag of
+        red => var value: Index end red
+        blue => var value: Index end blue
+        otherwise => var other: Index
+    end case
+end Variant
+type Application = module
+    imports (const input)
+    imports (readonly support) thus (const helper)
+    exports (run)
+    checked
+    const grouped: Index := (1 + 2) * 3
+    const values: Row := (1, (2, 3))
+    const selection := Set(all)
+    procedure run =
+        pre (true)
+        post
+        begin
+            assert (true)
+            var i: Index := 1
+            i := 1 i := i + 1
+            if i < 10 then
+                IO.write(i)
+            elseif i = 10 then
+                IO.write('ten')
+            else
+                IO.write(';')
+            end if
+            for j decreasing in Index loop
+                IO.write(j)
+            end loop
+            case i of
+                1 => IO.write('one') end 1
+                2 .. 20 => IO.write(i) end (2 .. 20)
+                otherwise => IO.write('other')
+            end case
+            loop exit when i > 0 end loop
+        end run
+    initially begin run end start
+    invariant (true)
+    finally begin end finish
+end Application

@@ -1,0 +1,1 @@
+type Main = module imports (var IO) initially imports (var IO) begin var n: SignedInt := -42 var u: UnsignedInt := UnsignedInt.last IO.WriteLn(n, ' ', u, ' ', true, ' ', $😀) end start end Main

@@ -1,0 +1,118 @@
+type Main = module
+    imports (var IO)
+    function make(seed: Integer, count: Integer)
+        returns makeResult: array 1 .. count of record
+            const tag := seed
+            var items: array 1 .. 2 of record
+                const itemTag := seed * 2
+                var value: SignedInt := itemTag
+            end record
+            var total: SignedInt := tag * 2
+        end record =
+        begin
+        end make
+    procedure update(seed: Integer, count: Integer, depth: Integer,
+                     var rows: array 1 .. count of record
+            const tag := seed
+            var items: array 1 .. 2 of record
+                const itemTag := seed * 2
+                var value: SignedInt := itemTag
+            end record
+            var total: SignedInt := tag * 2
+        end record) =
+        imports (update)
+        begin
+            if depth > 0 then
+                update(seed, count, depth - 1, rows)
+            else
+                for i in 1 .. count loop
+                    rows(i).items(2).value := rows(i).items(2).value + 7
+                end loop
+            end if
+        end update
+    procedure verify(seed: Integer, count: Integer,
+                  readonly rows: array 1 .. count of record
+            const tag := seed
+            var items: array 1 .. 2 of record
+                const itemTag := seed * 2
+                var value: SignedInt := itemTag
+            end record
+            var total: SignedInt := tag * 2
+        end record)
+ =
+        begin
+            assert (rows(1).tag = seed)
+            assert (rows(2).items(2).value = seed * 2 + 7)
+        end verify
+    function copy(seed: Integer, count: Integer,
+                  rows: array 1 .. count of record
+            const tag := seed
+            var items: array 1 .. 2 of record
+                const itemTag := seed * 2
+                var value: SignedInt := itemTag
+            end record
+            var total: SignedInt := tag * 2
+        end record)
+        returns result: array 1 .. count of record
+            const tag := seed
+            var items: array 1 .. 2 of record
+                const itemTag := seed * 2
+                var value: SignedInt := itemTag
+            end record
+            var total: SignedInt := tag * 2
+        end record =
+        begin
+            const saved := rows
+            function verify returns value: SignedInt =
+                imports (saved)
+                begin
+                    return (saved(1).tag + saved(1).items(2).itemTag)
+                end verify
+            assert (verify = seed * 3)
+            return (saved)
+        end copy
+    function measure(seed: Integer, count: Integer,
+                     rows: array 1 .. count of record
+            const tag := seed
+            var items: array 1 .. 2 of record
+                const itemTag := seed * 2
+                var value: SignedInt := itemTag
+            end record
+            var total: SignedInt := tag * 2
+        end record)
+        returns result: SignedInt =
+        begin
+            const saved := rows
+            function read returns value: SignedInt =
+                imports (saved)
+                begin
+                    return (saved(2).items(2).value + saved(1).total +
+                            saved(1).tag + saved(1).items(1).itemTag)
+                end read
+            return (read)
+        end measure
+    initially
+        imports (var IO, make, update, verify, copy, measure)
+        begin
+            var seed: SignedInt
+            IO.Read(seed)
+            begin
+                const frozen := seed
+                type TestRows = array 1 .. 2 of record
+                    const tag := frozen
+                    var items: array 1 .. 2 of record
+                        const itemTag := frozen * 2
+                        var value: SignedInt := itemTag
+                    end record
+                    var total: SignedInt := tag * 2
+                end record
+                var initial: TestRows := make(seed, 2)
+                update(seed, 2, 2, initial)
+                verify(seed, 2, initial)
+                begin
+                    const saved := copy(seed, 2, initial)
+                    IO.WriteLn(measure(seed, 2, saved))
+                end
+            end
+        end start
+end Main

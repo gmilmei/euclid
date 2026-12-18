@@ -1,0 +1,28 @@
+{ Creates euclid-example.bin in the current directory, then reads it back. }
+type Main = module
+    imports (var IO)
+
+    initially
+        imports (var IO)
+    begin
+        var output: IO.BinaryFile
+        var input: IO.BinaryFile
+        var status: IO.Status
+        var answer: SignedInt := 0
+
+        output.OpenWrite('euclid-example.bin', status)
+        assert (status.kind = IO.Ok)
+        output.Write(42, status)
+        assert (status.kind = IO.Ok)
+        output.Close(status)
+        assert (status.kind = IO.Ok)
+
+        input.OpenRead('euclid-example.bin', status)
+        assert (status.kind = IO.Ok)
+        input.Read(answer, status)
+        assert (status.kind = IO.Ok)
+        input.Close(status)
+        assert (status.kind = IO.Ok)
+        IO.WriteLn(answer)
+    end start
+end Main

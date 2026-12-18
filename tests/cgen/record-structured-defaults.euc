@@ -1,0 +1,69 @@
+type Main = module
+    imports (var IO)
+    type TestPoint(count, seed: Integer) = record
+        const tag := seed
+        var data: array 1 .. count of SignedInt
+    end TestPoint
+    function point(count, seed: Integer)
+        returns result: TestPoint(count, seed) =
+        begin
+            for i in result.data.IndexType loop
+                result.data(i) := seed + i
+            end loop
+        end point
+    function row(count, seed: Integer)
+        returns result: array 1 .. count of SignedInt =
+        begin
+            for i in result.IndexType loop result(i) := seed * i end loop
+        end row
+    function shift(count: Integer, source: array 1 .. count of SignedInt)
+        returns result: array 1 .. count of SignedInt =
+        begin
+            for i in result.IndexType loop
+                result(i) := source(i) + 7
+            end loop
+        end shift
+    function total(count, seed: Integer, source: TestPoint(count, seed))
+        returns result: SignedInt =
+        begin
+            result := 0
+            for i in source.data.IndexType loop
+                result := result + source.data(i)
+            end loop
+        end total
+    type TestTable(count, seed: Integer) = record
+        const width := count
+        const origin := seed
+        var first: TestPoint(count, seed) := point(width, origin)
+        var values: array 1 .. count of SignedInt := row(width, origin)
+        var shifted: array 1 .. count of SignedInt := shift(width, values)
+        var score: SignedInt := total(width, origin, first) + shifted(width)
+    end TestTable
+    function create(count, seed: Integer)
+        returns result: TestTable(count, seed) =
+        begin
+        end create
+    function calculate(count, seed: Integer) returns result: SignedInt =
+        imports (TestTable, create)
+        begin
+            var value: TestTable(count, seed) := create(count, seed)
+            const saved := value
+            function measure returns measureResult: SignedInt =
+                imports (saved)
+                begin
+                    return (saved.score + saved.first.data(1) +
+                            saved.values(2) + saved.shifted(2))
+                end measure
+            value.values(2) := 100
+            value.first.data(1) := 100
+            assert (value not = saved)
+            return (measure)
+        end calculate
+    initially
+        imports (var IO, calculate)
+        begin
+            var seed: SignedInt
+            IO.Read(seed)
+            IO.WriteLn(calculate(2, seed))
+        end start
+end Main

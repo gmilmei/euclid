@@ -1,0 +1,17 @@
+type Main = module
+    imports (var systemZone)
+    initially imports (var systemZone) begin
+        type TestOwner = module
+            exports (:=)
+            var cells: counted collection of SignedInt
+        end TestOwner
+        type TestR(tag: Boolean) = record
+            case tag default true of
+                true => var owner: TestOwner end true
+                false => var number: SignedInt end false
+            end case
+        end TestR
+        var a, b: TestR(true)
+        a := b
+    end start
+end Main

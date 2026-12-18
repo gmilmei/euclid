@@ -1,0 +1,10 @@
+type Main = module imports (var IO, var systemZone)
+
+initially imports (var IO, var systemZone) begin
+type TestOwner = module exports (var alias) var pool: collection of
+SignedInt bind var alias to pool end TestOwner var owner: TestOwner var
+pointer: ^owner.alias := owner.alias.nil owner.alias.New(pointer) pointer^ := 42
+IO.WriteLn(pointer^) begin not checked owner.alias.Free(pointer) end
+end start
+
+end Main

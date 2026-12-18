@@ -1,0 +1,36 @@
+type Main = module
+    imports (var IO)
+
+    type Vector(n: Integer) = array 1 .. 2 of record
+        const tag := n
+        var value: SignedInt := tag * 2
+    end record
+
+    type Bundle(n: Integer) = module
+        imports (Vector)
+        exports (:=, var values, Read)
+
+        var values: Vector(n)
+
+        function Read returns result: SignedInt = imports (values) begin
+            assert (values(1).tag = values(2).tag)
+            return (values(1).value + values(2).value)
+        end Read
+    end Bundle
+
+    function Build(n: Integer) returns result: Bundle(n) = begin
+    end Build
+
+    initially imports (Build, var IO) begin
+        var input: SignedInt
+        IO.Read(input)
+        begin
+            const n := input
+            const saved := Build(n)
+            var copy: saved.ItsType
+            copy.values(1).value := 7
+            IO.WriteLn(saved.Read)
+            IO.WriteLn(copy.Read)
+        end
+    end start
+end Main

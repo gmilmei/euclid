@@ -1,0 +1,27 @@
+type Main = module imports (var IO)
+  initially imports (var IO) begin
+    type TestOuter(initial: SignedInt) = module
+        exports (Set, TestChild with (Read))
+      var number: SignedInt := initial
+      function Get returns result: SignedInt = imports (number)
+        begin
+          return (number)
+        end Get
+      type TestChild = module imports (Get) exports (Read)
+        function Read returns result: SignedInt = imports (Get)
+          begin
+            return (Get)
+          end Read
+      end TestChild
+      procedure Set(value: SignedInt) = imports (var number)
+        begin
+          number := value
+        end Set
+    end TestOuter
+    var owner: TestOuter(41)
+    var child: owner.TestChild
+    IO.WriteLn(child.Read)
+    owner.Set(42)
+    IO.WriteLn(child.Read)
+  end start
+end Main

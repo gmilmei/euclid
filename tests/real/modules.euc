@@ -1,0 +1,16 @@
+type Counter = module exports (Add, Read)
+  var value: Real := 1.25
+  procedure Add(step: Real) = imports (var value) begin
+    value := value + step
+  end Add
+  function Read returns result: Real = imports (value) begin
+    return (value)
+  end Read
+end Counter
+
+type Main = module imports (Counter)
+initially imports (Counter) begin
+  var counterValue: Counter
+  counterValue.Add(0.75)
+  assert (counterValue.Read = 2.0)
+end start end Main

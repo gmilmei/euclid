@@ -1,0 +1,82 @@
+{ Owning defaults, open collections, snapshots and captured contracts. }
+type Main = module imports (var IO, var systemZone)
+initially imports (var IO, var systemZone) begin
+  var roots: counted collection of SignedInt
+  pervasive type TestLink = ^roots
+  function Copy(value: TestLink) returns result: TestLink =
+    begin
+    return (value)
+  end Copy
+  type TestConfig = record
+    var maximum: SignedInt
+    var link: TestLink
+  end TestConfig
+  procedure Run(config: TestConfig, requested: Integer) =
+    imports (Copy, var IO, var systemZone) begin
+    type TestBase(seed: TestLink, flag: Boolean, n: Integer) =
+      pre (n <= config.maximum) record
+      case flag of
+        true =>
+          var left, right: TestLink := Copy(seed)
+          var data: array 1 .. n of SignedInt
+        end true
+        false => var scalar: SignedInt := 9 div n end false
+      end case
+    end TestBase
+    type TestAlias(seed: TestLink, flag: Boolean, n: Integer) =
+      TestBase(seed, flag, n)
+    type TestDirect(seed: TestLink, flag: Boolean, n: Integer) = record
+      case flag of
+        true =>
+          var left, right: TestLink := Copy(seed)
+          var data: array 1 .. n of SignedInt
+        end true
+        false => var scalar: SignedInt := 9 div n end false
+      end case
+    end TestDirect
+    procedure Allocate(
+      var objects: checkable collection of TestDirect(unknown, unknown, unknown),
+      var pointer: ^objects, seed: TestLink, n: Integer) =
+      imports (var systemZone) begin
+      objects.New(pointer, seed, true, n)
+    end Allocate
+    var cells: checkable collection of TestAlias(unknown, unknown, unknown)
+    var pointer: ^cells := cells.nil
+    Allocate(cells, pointer, config.link, requested)
+    case var selected bound to pointer^ of
+      true =>
+        for index in selected.data.IndexType loop
+          selected.data(index) := index * 7
+        end loop
+      end true
+      false => assert (false) end false
+    end case
+    begin
+      const saved := pointer^
+      function Read returns result: SignedInt = imports (saved) begin
+        case item := saved of
+          true => return (item.left^ + item.data(item.data.IndexType.last))
+          end true
+          false => return (item.scalar) end false
+        end case
+      end Read
+      cells.Free(pointer)
+      IO.WriteLn(Read, ' ', saved.n)
+    end
+  end Run
+  var root: TestLink := roots.nil
+  roots.New(root)
+  root^ := 42
+  begin
+    var config: TestConfig
+    config.link := root
+    config.maximum := 4
+    Run(config, 3)
+    IO.WriteLn(root^.refCount)
+    config.maximum := 5
+    Run(config, 4)
+    IO.WriteLn(root^.refCount)
+  end
+  IO.WriteLn(root^.refCount)
+end start
+end Main

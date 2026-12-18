@@ -1,0 +1,13 @@
+type Main = module
+    initially
+        begin
+            var count: SignedInt := 0
+            var ready: Boolean := false
+            loop
+                count := count + 1
+                if count = 5 then ready := true end if
+                exit when ready
+            end loop
+            assert (count = 5)
+        end start
+end Main

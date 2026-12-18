@@ -1,0 +1,36 @@
+type Main = module imports (var IO)
+initially imports (var IO) begin
+  var text: IO.TextFile
+  var state: IO.Status
+  var pair: String(2)
+  var longer: array -2 .. 2 of Char
+  var empty: String(0)
+  var count: SignedInt := 99
+  var ended: Boolean
+  text.OpenWrite('lines.txt', state)
+  text.Write('abΩ', state)
+  text.Write(Chr(13), state)
+  text.WriteLn(state)
+  text.WriteLn(state)
+  text.Write('last', state)
+  text.Close(state)
+  text.OpenRead('lines.txt', state)
+  text.ReadLine(pair, count, state)
+  assert (state.kind = IO.RangeError and count = 2)
+  assert (pair(1) = $a and pair(2) = $b)
+  text.ReadLine(pair, count, state)
+  assert (state.kind = IO.Ok and count = 1 and pair(1) = $Ω)
+  text.ReadLine(empty, count, state)
+  assert (state.kind = IO.Ok and count = 0)
+  text.ReadLine(empty, count, state)
+  assert (state.kind = IO.RangeError and count = 0)
+  text.ReadLine(longer, count, state)
+  assert (state.kind = IO.Ok and count = 4)
+  assert (longer(-2) = $l and longer(1) = $t)
+  text.ReadLine(pair, count, state)
+  assert (state.kind = IO.EndOfFile and count = 0)
+  text.Eof(ended, state)
+  assert (state.kind = IO.Ok and ended)
+  text.Close(state)
+  IO.WriteLn('line input passed')
+end start end Main

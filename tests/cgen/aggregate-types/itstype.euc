@@ -1,0 +1,25 @@
+type Main = module imports (var IO)
+initially imports (var IO)
+begin
+  type TestRow(n: Integer) = record
+    const width := n
+    var values: array 1 .. n of SignedInt
+  end TestRow
+  function Build(n: Integer) returns r: array 1 .. 2 of TestRow(n) =
+  begin
+    for i in r.IndexType loop
+      for j in r(i).values.IndexType loop r(i).values(j) := 10 * i + j end loop
+    end loop
+  end Build
+  const saved := Build(3)
+  type TestRows = saved.ItsType
+  var rows: TestRows
+  rows := saved
+  begin
+    var row: rows(2).ItsType
+    row := rows(2)
+    assert (row.width = 3 and row.values(3) = 23)
+  end
+  IO.WriteLn(rows(2).values(3))
+end start
+end Main

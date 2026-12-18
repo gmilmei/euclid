@@ -1,0 +1,10 @@
+{ Mixed Integer operands whose values and results fit SignedInt. }
+type Main = module
+initially begin
+    var positive: UnsignedInt := 3
+    var negative: SignedInt := -2
+    assert (positive * negative = -6)
+    assert (positive div negative = -1)
+    assert (positive mod negative = 1)
+end start
+end Main

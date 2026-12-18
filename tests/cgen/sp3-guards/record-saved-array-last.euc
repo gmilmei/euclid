@@ -1,0 +1,9 @@
+type Main = module imports (var IO)
+
+initially imports (var IO) begin
+var input: SignedInt := 2 const width := input const saved: array 1 .. width
+of SignedInt := (21,42) type TestR = record var limit: SignedInt :=
+saved.IndexType.last end TestR var item: TestR IO.WriteLn(item.limit)
+end start
+
+end Main

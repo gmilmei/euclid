@@ -1,0 +1,24 @@
+type TestSamples(lower: Integer, marker: Integer) = module
+    exports (:=, =, TestValues with (IndexType, ComponentType), TestPoint with (var x, var y),
+             TestRow with (source, point, var data), seed, var current, Total, Metadata, Set)
+    type TestValues(m: Integer) = array lower .. lower + 1 of SignedInt
+    type TestPoint(m: Integer) = record
+        var x, y: SignedInt
+    end TestPoint
+    const seed: TestValues(marker) := (21, 42)
+    type TestRow = record
+        const source: TestValues(marker) := seed
+        const point: TestPoint(marker) := (7, 9)
+        var data: TestValues(marker) := seed
+    end TestRow
+    var current: TestRow
+    function Total returns result: SignedInt = imports (current, lower) begin
+        return (current.data(lower) + current.data(lower + 1))
+    end Total
+    function Metadata returns result: SignedInt = imports (current) begin
+        return (current.source.m + current.point.m)
+    end Metadata
+    procedure Set(index: Integer, value: SignedInt) = imports (var current) begin
+        current.data(index) := value
+    end Set
+end TestSamples

@@ -1,0 +1,10 @@
+type Main = module imports (var IO)
+
+initially imports (var IO) begin
+function Create(n: SignedInt) returns result: record var data: array 1 .. n of
+SignedInt var limit: SignedInt := data.IndexType.last end record = begin for
+index in 1 .. n loop result.data(index) := 0 end loop end Create const saved
+:= Create(2) var copy: saved.ItsType IO.WriteLn(saved.limit, ' ', copy.limit)
+end start
+
+end Main

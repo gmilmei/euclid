@@ -1,0 +1,7 @@
+type TestCounter = module exports (Add, Read) var count: SignedInt := 0 function Read returns r: SignedInt = imports (count) begin return (count) end Read procedure Add(n: Integer) = imports (var count) begin count := count + n end Add end TestCounter type Main = module imports (TestCounter)
+
+initially imports (TestCounter) begin
+var a, b: TestCounter a.Add(21) a.Add(21) b.Add(7) assert (a.Read = 42 and b.Read = 7)
+end start
+
+end Main

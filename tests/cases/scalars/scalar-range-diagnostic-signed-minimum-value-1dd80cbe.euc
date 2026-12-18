@@ -1,0 +1,7 @@
+type Main = module
+
+initially begin
+var input: SignedInt := -9223372036854775808 var value: -3 .. 3 := input
+end start
+
+end Main

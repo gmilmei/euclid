@@ -1,0 +1,36 @@
+type Main = module
+    imports (var IO)
+    type TestPair = array 1 .. 2 of SignedInt
+    procedure demonstrate =
+        imports (TestPair, var IO)
+        begin
+            var values: TestPair
+            procedure initialize =
+                imports (var values)
+                begin
+                    values(1) := 14
+                    values(2) := 28
+                end initialize
+            procedure double =
+                imports (var values)
+                begin
+                    for index in 1 .. 2 loop
+                        values(index) := values(index) * 2
+                    end loop
+                end double
+            function sum returns sumResult: SignedInt =
+                imports (values)
+                begin
+                    return (values(1) + values(2))
+                end sum
+            initialize
+            IO.Write(sum, ' ')
+            double
+            IO.WriteLn(sum)
+        end demonstrate
+    initially
+        imports (demonstrate, var IO)
+        begin
+            demonstrate
+        end start
+end Main

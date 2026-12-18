@@ -1,0 +1,23 @@
+type Main = module
+    imports (var IO)
+    function factorial(n: Integer) returns result: SignedInt =
+        pre (n >= 0)
+        begin
+            var product: SignedInt := 1
+            procedure multiply(k: Integer) =
+                imports (var product, multiply)
+                begin
+                    if k > 1 then
+                        product := product * k
+                        multiply(k - 1)
+                    end if
+                end multiply
+            multiply(n)
+            return (product)
+        end factorial
+    initially
+        imports (var IO, factorial)
+        begin
+            IO.WriteLn(factorial(10))
+        end start
+end Main

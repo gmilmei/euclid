@@ -1,0 +1,30 @@
+include TestPool from 'pool.euc'
+
+type Main = module
+    imports (TestPool, var systemZone)
+    initially imports (TestPool, var systemZone) begin
+        var pool: TestPool
+        var pointer: pool.TestLink := pool.cells.nil
+        pool.Make(pointer, 42)
+        begin
+            const seed := pointer
+            type TestSaved = pool.Hold(seed)
+            type Envelope = record
+                var item: TestSaved
+            end Envelope
+            var values: array 1 .. 2 of Envelope
+            assert (values(1).item.Read = 42 and values(2).item.Read = 42)
+            begin
+                var pair: pool.TestPair
+                pair.first := pointer
+                pair.second := pool.cells.nil
+                begin
+                    const saved := pool.TestCopy(pair)
+                    assert (saved.first^ = 42 and saved.second = pool.cells.nil)
+                end
+            end
+        end
+        assert (pointer^.refCount = 1)
+        pointer := pool.cells.nil
+    end start
+end Main

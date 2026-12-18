@@ -1,0 +1,7 @@
+type TestBox = module exports (:=, var value) var value: UnsignedInt := 42 end TestBox type Main = machine dependent module imports (TestBox, var systemZone)
+converter Encode(TestBox) returns UnsignedInt type TestB(k: Integer) = module var payload: SignedInt := k end TestB type TestFixed = TestB(42) converter Read(TestFixed) returns SignedInt
+initially imports (TestBox, Encode, var systemZone, TestB, Read) begin
+var input: SignedInt := 41 const n := input var b: TestB(n) assert (Read(b) = 42)
+end start
+
+end Main

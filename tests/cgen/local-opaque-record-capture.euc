@@ -1,0 +1,24 @@
+type Main = module
+    imports (var IO)
+    procedure Run(count: Integer) = imports (var IO) begin
+        type TestLibrary = module
+            imports (count)
+            exports (TestIndex with (:=, =, first, Ord))
+            type TestIndex = 0 .. 9
+        end TestLibrary
+        type TestRecord = record
+            var value: TestLibrary.TestIndex
+        end TestRecord
+        procedure Inspect(data: TestRecord) = imports (var IO) begin
+            IO.WriteLn(data.value.ItsType.Ord(data.value))
+        end Inspect
+        var source: TestRecord
+        source.value := TestLibrary.TestIndex.first
+        Inspect(source)
+    end Run
+    initially imports (Run, var IO) begin
+        Run(2)
+        Run(3)
+        Run(2)
+    end start
+end Main

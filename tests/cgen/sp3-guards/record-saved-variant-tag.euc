@@ -1,0 +1,10 @@
+type Main = module imports (var IO)
+
+initially imports (var IO) begin
+type TestV(tag: Boolean) = record case tag of true => var value: SignedInt end
+true false => var other: SignedInt end false end case end TestV const saved:
+TestV(true) := (42) type TestR = record var tagValue: Boolean := saved.itsTag
+end TestR var item: TestR IO.WriteLn(item.tagValue)
+end start
+
+end Main

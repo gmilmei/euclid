@@ -1,0 +1,27 @@
+type Main = module imports (var IO)
+initially imports (var IO) begin
+  var state: IO.Status
+  var buffer: String(3)
+  var empty: String(0)
+  var count: StringIndex
+  IO.ReadLine(buffer, count, state)
+  assert (state.kind = IO.Ok and count = 3)
+  assert (buffer(1) = $a and buffer(3) = $Ω)
+  IO.WriteField(buffer, 5, state)
+  assert (state.kind = IO.Ok)
+  IO.WriteLn
+  IO.WriteField(42, -1, state)
+  assert (state.kind = IO.RangeError)
+  IO.ReadLine(empty, count, state)
+  assert (state.kind = IO.RangeError and count = 0)
+  IO.ReadLine(buffer, count, state)
+  assert (state.kind = IO.RangeError and count = 3)
+  IO.ReadLine(buffer, count, state)
+  assert (state.kind = IO.Ok and count = 1 and buffer(1) = $t)
+  IO.WriteText(buffer, count, state)
+  assert (state.kind = IO.Ok)
+  IO.ReadLine(buffer, count, state)
+  assert (state.kind = IO.EndOfFile and count = 0)
+  IO.Flush(state)
+  assert (state.kind = IO.Ok)
+end start end Main

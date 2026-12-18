@@ -1,0 +1,16 @@
+type Main = module
+    imports (var IO)
+    type Block(extent: Integer) = record
+        var values: array 1 .. extent of SignedInt
+    end Block
+    procedure Inspect(readonly value: Block(parameter)) =
+        imports (Block, var IO) begin
+        const byteCount := value.size
+        var buffer: array 1 .. byteCount of Char
+        IO.WriteLn(value.extent, ' ', byteCount, ' ', buffer.IndexType.last)
+    end Inspect
+    initially imports (Block, Inspect, var IO) begin
+        var data: Block(2)
+        Inspect(data)
+    end start
+end Main

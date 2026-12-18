@@ -1,0 +1,7 @@
+type Main = module
+var n: SignedInt := 0
+initially imports (n) post (n = 42) begin
+return
+end start
+
+end Main

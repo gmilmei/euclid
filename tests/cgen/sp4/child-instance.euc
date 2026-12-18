@@ -1,0 +1,21 @@
+type Main = module imports (var IO)
+
+initially imports (var IO) begin
+type TestOuter = module
+ exports (TestChild with (Read, Write, Relay, Stateless), Read)
+ var state: SignedInt := 0
+ type TestChild = module imports (var state) exports (Read, Write, Relay, Stateless)
+  function Read returns result: SignedInt = imports (state) begin return (state) end Read
+  procedure Write = imports (var state) begin state := 42 end Write
+  function Relay returns result: SignedInt = imports (Read) begin return (Read) end Relay
+  function Stateless returns result: SignedInt = begin return (42) end Stateless
+ end TestChild
+ function Read returns result: SignedInt = imports (state) begin return (state) end Read
+end TestOuter
+var outer: TestOuter
+var child: outer.TestChild
+child.Write
+IO.WriteLn(child.Read)
+end start
+
+end Main

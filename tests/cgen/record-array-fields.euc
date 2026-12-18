@@ -1,0 +1,45 @@
+type Main = module
+    imports (var IO)
+    type TestSample = record
+        const width := 2
+        var values: array 1 .. width of SignedInt
+    end TestSample
+    procedure read(var sample: TestSample) =
+        imports (var IO)
+        begin
+            for i in sample.values.IndexType loop
+                IO.Read(sample.values(i))
+            end loop
+        end read
+    function double(sample: TestSample) returns result: TestSample =
+        begin
+            for i in sample.values.IndexType loop
+                result.values(i) := sample.values(i) * 2
+            end loop
+        end double
+    initially
+        imports (var IO, TestSample, read, double)
+        begin
+            var requested: SignedInt
+            IO.Read(requested)
+            begin
+                const length := requested
+                var samples: array 1 .. length of TestSample
+                for i in samples.IndexType loop
+                    read(samples(i))
+                end loop
+                begin
+                    const saved := samples
+                    for i in samples.IndexType loop
+                        samples(i) := double(saved(i))
+                        assert (samples(i).width = 2)
+                        for j in samples(i).values.IndexType loop
+                            if i > 1 or j > 1 then IO.Write(' ') end if
+                            IO.Write(samples(i).values(j))
+                        end loop
+                    end loop
+                    IO.WriteLn
+                end
+            end
+        end start
+end Main

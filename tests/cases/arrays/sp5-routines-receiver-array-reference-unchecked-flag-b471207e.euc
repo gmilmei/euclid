@@ -1,0 +1,4 @@
+type Main = module imports (var IO, var systemZone) initially imports (var IO, var systemZone) begin
+type TestCounter = module exports (:=, Read, Add, var number) var number: SignedInt := 11 function Read returns result: SignedInt = imports (number) begin return (number) end Read procedure Add(amount: Integer) = imports (var number) pre (amount > 0) post (number >= amount) begin number := number + amount end Add end TestCounter var values: array 1 .. 2 of TestCounter var index: SignedInt := 2
+begin procedure Apply(var chosen: TestCounter) = imports (var IO) begin chosen.Add(20) IO.WriteLn(chosen.Read) end Apply Apply(values(index)) end
+end start end Main

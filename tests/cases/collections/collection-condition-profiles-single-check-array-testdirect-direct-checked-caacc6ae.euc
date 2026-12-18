@@ -1,0 +1,7 @@
+type Main = module imports (var IO, var systemZone)
+
+initially imports (var IO, var systemZone) begin
+type TestBase(extent: Integer) = pre (extent <= 9) array 1 .. extent of SignedInt type TestAlias(n: Integer) = TestBase(n + 1) type TestDirect(n: Integer) = pre (n + 1 <= 9) array 1 .. n + 1 of SignedInt procedure Allocate(var objects: checkable collection of TestDirect(unknown), var p: ^objects, requested: Integer) = imports (var systemZone) begin objects.New(p, requested) for i in 1 .. 3 loop p^(i) := 0 end loop p^(3) := 42 end Allocate var cells: checkable collection of TestAlias(unknown) var p: ^cells := cells.nil Allocate(cells, p, 2) IO.WriteLn(p^(3), ' ', p^.n) cells.Free(p)
+end start
+
+end Main

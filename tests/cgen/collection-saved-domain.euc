@@ -1,0 +1,30 @@
+type Main = module imports (var systemZone)
+initially imports (var systemZone) begin
+  procedure Run(extent: Integer) = imports (var systemZone) begin
+    type Data(n: Integer) = array 1 .. n of SignedInt
+    var cells: checkable collection of Data(unknown)
+    var pointer: ^cells := cells.nil
+    cells.New(pointer, extent)
+    for index in 1 .. extent loop pointer^(index) := index end loop
+    begin
+      const saved := pointer^
+      cells.Free(pointer)
+      begin
+        function Width(n: Integer) returns result: SignedInt =
+          imports (saved) begin return (n + saved.n) end Width
+        type Next(n: Integer) = array 1 .. Width(n) of SignedInt
+        var nextCells: checkable collection of Next(unknown)
+        var nextPointer: ^nextCells := nextCells.nil
+        nextCells.New(nextPointer, 2)
+        for index in 1 .. extent + 2 loop
+          nextPointer^(index) := 42
+        end loop
+        assert (nextPointer^.IndexType.last = extent + 2)
+        assert (saved.IndexType.last = extent and saved(extent) = extent)
+        nextCells.Free(nextPointer)
+      end
+    end
+  end Run
+  Run(3)
+  Run(4)
+end start end Main

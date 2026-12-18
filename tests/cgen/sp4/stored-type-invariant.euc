@@ -1,0 +1,16 @@
+type Main = module imports (var IO)
+ type TestCounter = module exports (var value, Change)
+  var value: SignedInt := 1
+  procedure Change(nextValue: SignedInt) = imports (var value) begin
+   value := nextValue
+  end Change
+  invariant (value >= 0)
+ end TestCounter
+ initially imports (TestCounter, var IO) begin
+  var original: TestCounter
+  type SavedCounter = original.ItsType
+  var restored: SavedCounter
+  restored.Change(-1)
+  IO.WriteLn(restored.value)
+ end start
+end Main

@@ -1,0 +1,7 @@
+type Main = module
+
+initially begin
+var input: SignedInt := 2 const n := input const m := n + 1 const pair: array 1 .. m of SignedInt := (21, 42, 63) type TestR = record var data: array 1 .. n of SignedInt end TestR const a: TestR := (pair)
+end start
+
+end Main

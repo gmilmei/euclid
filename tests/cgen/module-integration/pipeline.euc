@@ -1,0 +1,45 @@
+include TestLibrary from 'origin.euc'
+
+type TestRaw(seed: Integer) = module
+    imports (TestLibrary)
+    exports (:=, TestItem with (:=, =, Read, total, var alias, var pair))
+
+    type TestItem(count: Integer) =
+        TestLibrary(seed).Group(2).Produce(count).TestItem(count)
+end TestRaw
+
+type TestFactory = module
+    imports (TestRaw)
+    exports (Produce)
+
+    function Produce(seed: Integer) returns result: TestRaw(seed) = begin
+    end Produce
+end TestFactory
+
+type TestWrapper(seed: Integer) = module
+    imports (TestFactory)
+    exports (:=, TestItem with (:=, =, Read, total, var alias, var pair))
+
+    type TestItem(count: Integer) = TestFactory.Produce(seed).TestItem(count)
+end TestWrapper
+
+type Maker = module
+    imports (TestWrapper)
+    exports (Produce)
+
+    function Produce(seed: Integer) returns result: TestWrapper(seed) = begin
+    end Produce
+end Maker
+
+type Pipeline(seed: Integer) = module
+    imports (Maker)
+    exports (TestItem with (:=, =, Read, total, var alias, var pair))
+
+    type TestItem(count: Integer) = Maker.Produce(seed).TestItem(count)
+end Pipeline
+
+type UnselectedPipeline = module
+    initially begin
+        assert (false)
+    end start
+end UnselectedPipeline

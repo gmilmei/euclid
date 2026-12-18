@@ -1,0 +1,7 @@
+type Main = module
+
+initially begin
+var a: UnsignedInt := UnsignedInt.last a := a - 1 a := a + 1 assert (a = 18446744073709551615) assert (a div 3 = 6148914691236517205) assert (a mod 3 = 0)
+end start
+
+end Main

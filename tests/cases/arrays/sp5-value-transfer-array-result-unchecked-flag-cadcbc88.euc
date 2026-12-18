@@ -1,0 +1,4 @@
+type Main = module imports (var IO, var systemZone) initially imports (var IO, var systemZone) begin
+type TestPayload = array 1 .. 2 of SignedInt
+begin const seed: TestPayload := (11, 12) const replacement: TestPayload := (31, 32) begin var left,right: TestPayload := seed function Copy(value: TestPayload) returns result: TestPayload = begin return (value) end Copy const saved := Copy(left) left := replacement IO.WriteLn(saved(1)) IO.WriteLn(left(1)) end end
+end start end Main

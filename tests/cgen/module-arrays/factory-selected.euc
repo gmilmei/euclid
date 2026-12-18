@@ -1,0 +1,62 @@
+type TestStage(k: Integer) = module
+  exports (:=, TestInner with (:=, Read, total), var value)
+  var value: SignedInt := k
+  type TestInner(n: Integer) = module
+    imports (k)
+    exports (:=, Read, total)
+    const total := k + n
+    var stored: array 1 .. n of SignedInt
+    function Read returns result: SignedInt = imports (stored, n)
+    begin return (stored(n)) end Read
+    initially imports (var stored, total)
+    begin
+      for i in stored.IndexType loop stored(i) := total end loop
+    end start
+  end TestInner
+end TestStage
+type TestOwner(seed: Integer) = module
+  imports (TestStage)
+  exports (:=, var value, Produce, TestSelected with (:=, Read))
+  var value: SignedInt := seed
+  function Produce(extra: Integer) returns r: TestStage(seed + extra) =
+    imports (seed)
+  begin end Produce
+  type TestSelected(extra: Integer) = Produce(extra).TestInner(extra)
+end TestOwner
+
+type TestFactory = module imports (TestOwner) exports (Build)
+  function Build(seed, count: Integer)
+    returns r: array 1 .. count of TestOwner(seed) =
+  begin
+    for i in r.IndexType loop r(i).value := seed + 10 * i end loop
+  end Build
+end TestFactory
+
+type TestLibrary(seed, count, index: Integer) = module
+  imports (TestFactory)
+  exports (:=, TestSelected with (:=, Read), Read)
+  const owners := TestFactory.Build(seed, count)
+  type TestSelected(extra: Integer) = owners(index).TestSelected(extra)
+  function Read(extra: Integer) returns r: SignedInt =
+    imports (TestSelected)
+  begin var value: TestSelected(extra) return (value.Read) end Read
+end TestLibrary
+
+type Main = module imports (TestLibrary, var IO)
+initially imports (TestLibrary, var IO)
+begin
+  function Make(seed, count, index: Integer) returns r: TestLibrary(seed, count, index) =
+  begin end Make
+  var input: SignedInt := 21
+  const seed := input
+  const owner := Make(seed, 3, 2)
+  type TestSelected(extra: Integer) = owner.TestSelected(extra)
+  function Get(extra: Integer) returns r: TestSelected(extra) = begin end Get
+  var local: TestSelected(4)
+  const saved := Get(5)
+  assert (local.Read = 29 and saved.Read = 31 and owner.Read(6) = 33)
+  input := 90
+  begin var copy: saved.ItsType assert (copy.Read = 31) end
+  IO.WriteLn(saved.Read)
+end start
+end Main

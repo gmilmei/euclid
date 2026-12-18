@@ -1,0 +1,38 @@
+type Main = module imports (var IO, var systemZone)
+initially imports (var IO, var systemZone) begin
+  var roots: counted collection of SignedInt
+  type TestLink = ^roots
+  function Copy(value: TestLink) returns result: TestLink = begin return (value) end Copy
+  type TestBase(seed: TestLink, flag: Boolean, n: Integer) = record
+    case flag of
+      true => var left, right: TestLink := Copy(seed) end true
+      false => var value: SignedInt := 9 div n end false
+    end case
+  end TestBase
+  type TestAlias(seed: TestLink, flag: Boolean, n: Integer) = TestBase(seed, flag, n)
+  type TestDirect(seed: TestLink, flag: Boolean, n: Integer) = record
+    case flag of
+      true => var left, right: TestLink := Copy(seed) end true
+      false => var value: SignedInt := 9 div n end false
+    end case
+  end TestDirect
+  procedure Allocate(var objects: checkable collection of TestDirect(unknown, unknown, unknown),
+                     var pointer: ^objects, seed: TestLink, flag: Boolean, n: Integer) =
+    imports (var systemZone) begin objects.New(pointer, seed, flag, n) end Allocate
+  var root: TestLink := roots.nil
+  var cells: checkable collection of TestAlias(unknown, unknown, unknown)
+  var pointer: ^cells := cells.nil
+  roots.New(root) root^ := 42
+  Allocate(cells, pointer, root, true, 0)
+  case var selected bound to pointer^ of
+    true => IO.WriteLn(selected.left^, ' ', selected.right^, ' ', root^.refCount) end true
+    false => IO.WriteLn(selected.value) end false
+  end case
+  begin const saved := pointer^ cells.Free(pointer)
+    case selected := saved of
+      true => IO.WriteLn(selected.left^, ' ', selected.right^, ' ', root^.refCount) end true
+      false => IO.WriteLn(selected.value) end false
+    end case
+  end
+  IO.WriteLn(root^.refCount)
+end start end Main

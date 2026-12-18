@@ -1,0 +1,7 @@
+type Main = module imports (var IO)
+procedure check(readonly a, b: array 1 .. 2 of SignedInt) = begin assert (a(1) + b(2) = 63) end check
+initially imports (var IO, check) begin
+var n: SignedInt := 2 const size := n var a: array 1 .. size of SignedInt a(1) := 21 a(2) := 42 begin var b: array 1 .. size of SignedInt := a check(a, b) IO.WriteLn(b(1) + a(2)) end
+end start
+
+end Main

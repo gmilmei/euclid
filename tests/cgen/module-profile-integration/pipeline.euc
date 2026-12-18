@@ -1,0 +1,21 @@
+include Store from 'store.euc'
+
+type Pipeline(n: Integer) = module
+    imports (Store)
+    exports (:=, TestStage with (:=, Keep, TestSeed, Read, TestSource with (:=), TestTarget with (:=)), worker, Make, Forward, Inspect)
+
+    type TestStage = Store(n)
+    var worker: TestStage
+
+    function Make returns r: TestStage = imports (TestStage) begin
+    end Make
+
+    function Forward returns r: worker.TestTarget = imports (worker) begin
+        return (worker.Keep(worker.TestSeed))
+    end Forward
+
+    function Inspect(value: worker.TestTarget) returns r: SignedInt =
+        imports (worker) begin
+        return (worker.Read(value))
+    end Inspect
+end Pipeline

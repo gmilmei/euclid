@@ -1,0 +1,7 @@
+type Main = module
+
+initially begin
+var n: SignedInt := 2 var result: SignedInt := 0 case n of 1 => result := 10 end 1 2, 3 => result := 20 end 2 otherwise => result := 30 end case assert (result = 20)
+end start
+
+end Main

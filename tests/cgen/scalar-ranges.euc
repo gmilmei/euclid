@@ -1,0 +1,22 @@
+type Main = module
+    imports (var IO)
+
+    type Index(last: Integer) = 1 .. last
+
+    procedure Raise(last: Integer, var value: Index(last)) = begin
+        value := last
+    end Raise
+
+    function Maximum(last: Integer) returns result: 0 .. last = begin
+        return (last)
+    end Maximum
+
+    initially imports (Index, Raise, Maximum, var IO) begin
+        var input: SignedInt := 3
+        const limit := input
+        var value: Index(limit) := 1
+        Raise(limit, value)
+        assert (value = 3 and Maximum(limit) = 3)
+        IO.WriteLn(value)
+    end start
+end Main

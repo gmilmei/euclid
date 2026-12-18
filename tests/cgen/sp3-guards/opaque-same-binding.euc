@@ -1,0 +1,10 @@
+type Main = module imports (var IO, var systemZone)
+
+initially imports (var IO, var systemZone) begin
+function Create(number: SignedInt) returns result: module imports (number) exports (:=, =, Read)
+  function Read returns r: SignedInt = imports (number) begin return (number) end Read end module = begin end Create
+  const first := Create(42)
+  const saved := first IO.WriteLn(first = saved, ' ', saved.Read)
+end start
+
+end Main

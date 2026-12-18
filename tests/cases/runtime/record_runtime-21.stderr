@@ -1,0 +1,1 @@
+record-runtime.euc:17:9: error: record alignment is not supported by the native allocator

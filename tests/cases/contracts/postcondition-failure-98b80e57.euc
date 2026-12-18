@@ -1,0 +1,7 @@
+type Main = module
+function f(n: Integer) returns r: SignedInt = post (r = 0) begin return (n) end f
+initially imports (f) begin
+var n: SignedInt := f(4)
+end start
+
+end Main

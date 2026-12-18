@@ -1,0 +1,55 @@
+type Main = module
+    imports (var IO)
+    type TestPoint(n: Integer) = record
+        const tag := n
+        var x: SignedInt := tag
+    end TestPoint
+    function point(n: Integer) returns result: TestPoint(n) =
+        begin
+        end point
+    function create(depth: Integer, n: Integer,
+                    values: array 1 .. 2 of SignedInt, source: TestPoint(n))
+        returns result: record
+            const data := values
+            const position := source
+            var copy: array 1 .. 2 of SignedInt := data
+            var total: SignedInt := position.x + data(2)
+        end record =
+        imports (create)
+        begin
+            if depth > 0 then
+                return (create(depth - 1, n, values, source))
+            end if
+        end create
+    function calculate(n: Integer) returns result: SignedInt =
+        imports (point, create)
+        begin
+            const initial: array 1 .. 2 of SignedInt := (21, 42)
+            var values: array 1 .. 2 of SignedInt := initial
+            const position := point(n)
+            const first := create(2, n, values, position)
+            values(2) := 7
+            begin
+                const second := create(1, n, values, position)
+                const saved := first
+                function measure returns measureResult: SignedInt =
+                    imports (saved)
+                    begin
+                        return (saved.position.x + saved.position.tag +
+                                saved.data(2) + saved.copy(1) + saved.total)
+                    end measure
+                assert (saved.data(2) = 42 and second.data(2) = 7)
+                assert (saved.copy(2) = 42 and second.copy(2) = 7)
+                assert (saved.position.n = n)
+                assert (first = saved)
+                return (measure + second.data(2))
+            end
+        end calculate
+    initially
+        imports (var IO, calculate)
+        begin
+            var input: SignedInt
+            IO.Read(input)
+            IO.WriteLn(calculate(input))
+        end start
+end Main

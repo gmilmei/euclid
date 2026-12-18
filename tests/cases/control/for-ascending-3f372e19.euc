@@ -1,0 +1,7 @@
+type Main = module
+
+initially begin
+var sum: SignedInt := 0 for i in 1 .. 5 loop sum := sum + i end loop assert (sum = 15)
+end start
+
+end Main

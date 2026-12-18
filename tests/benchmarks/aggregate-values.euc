@@ -1,0 +1,17 @@
+type Main = module
+    imports (var IO)
+    type Row = array 1 .. 512 of SignedInt
+    procedure Step(saved: Row, var target: Row, var total: SignedInt) =
+        begin
+            target(1) := target(1) + 1
+            total := total + saved(1)
+        end Step
+    initially imports (Row, Step, var IO)
+        begin
+            var data: Row
+            var total: SignedInt := 0
+            for index in data.IndexType loop data(index) := 0 end loop
+            for index in 1 .. 1000000 loop Step(data, data, total) end loop
+            IO.WriteLn(total)
+        end start
+end Main

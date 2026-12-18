@@ -1,0 +1,15 @@
+type Main = module imports (var IO)
+
+initially imports (var IO) begin
+pervasive type TestColor = (red,green,blue) var lo: TestColor := red var hi:
+TestColor := blue
+ const low := lo const high := hi pervasive type TestRange = low .. high
+ function Copy(value: TestRange) returns result: TestRange = begin return
+(value) end Copy
+ type TestOwner = module imports (blue) exports (var alias) var
+data: TestRange := blue bind var alias to data end TestOwner
+ var owner: TestOwner owner.alias := Copy(owner.alias) IO.WriteLn(owner.alias =
+blue)
+end start
+
+end Main

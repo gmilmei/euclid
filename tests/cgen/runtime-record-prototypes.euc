@@ -1,0 +1,50 @@
+type Main = module
+    imports (var IO)
+    type TestPoint(seed: Integer) = record
+        const tag := seed
+        var x: SignedInt := tag
+        var y: SignedInt := x * 2
+    end TestPoint
+    type TestPair(seed: Integer) = record
+        const tag := seed
+        var points: array 1 .. 2 of TestPoint(seed)
+        var total: SignedInt := points(1).y
+    end TestPair
+    type TestAlias(seed: Integer) = TestPair(seed + 0)
+    function make(seed: Integer, depth: Integer) returns result: TestPair(seed) =
+        imports (make)
+        begin
+            if depth > 0 then return (make(seed, depth - 1)) end if
+        end make
+    procedure update(seed: Integer, var value: TestPair(seed)) =
+        begin
+            value.points(2).y := value.points(1).tag + 7
+        end update
+    function sum(seed: Integer, value: TestPair(seed)) returns result: SignedInt =
+        begin
+            const saved := value
+            function read returns readResult: SignedInt =
+                imports (saved)
+                begin
+                    assert (saved.seed = saved.tag)
+                    assert (saved.points(2).seed = saved.tag)
+                    return (saved.points(1).x + saved.points(2).y +
+                            saved.total + saved.tag)
+                end read
+            return (read)
+        end sum
+    initially
+        imports (var IO, TestPair, TestAlias, make, update, sum)
+        begin
+            var input: SignedInt
+            IO.Read(input)
+            begin
+                const seed := input
+                var first: TestAlias(seed) := make(seed, 2)
+                const original := first
+                update(seed, first)
+                assert (original.points(2).y = seed * 2)
+                IO.WriteLn(sum(seed, first), ' ', original.seed)
+            end
+        end start
+end Main

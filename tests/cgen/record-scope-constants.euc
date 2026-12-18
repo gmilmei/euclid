@@ -1,0 +1,32 @@
+type Main = module imports (var IO, var systemZone)
+  var cells: counted collection of SignedInt
+  pervasive type TestLink = ^cells
+  pervasive type TestData = module exports (:=, var value)
+    var value: TestLink
+  end TestData
+  pervasive function Box(seed: TestLink) returns result: TestData =
+  begin result.value := seed end Box
+  pervasive type TestChild(input: TestData) = module
+    exports (:=, var value)
+    var value: TestLink := input.value
+  end TestChild
+  pervasive type TestOuter(arg: TestLink) = record
+    const saved := Box(arg)
+    var child: TestChild(saved)
+  end TestOuter
+  function Create(seed: TestLink) returns result: TestOuter(seed) =
+  begin end Create
+  function Take(value: TestOuter(parameter)) returns result: value.child.ItsType =
+  begin return (value.child) end Take
+initially imports (var cells, TestLink, Create, Take, var IO, var systemZone)
+begin
+  var pointer: TestLink := cells.nil
+  cells.New(pointer)
+  pointer^ := 42
+  begin
+    const child := Take(Create(pointer))
+    IO.WriteLn(child.value^, ' ', pointer^.refCount)
+  end
+  IO.WriteLn(pointer^.refCount)
+end start
+end Main

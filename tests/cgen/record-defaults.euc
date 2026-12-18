@@ -1,0 +1,32 @@
+type Main = module
+    imports (var IO)
+    type TestCounter = record
+        const initial := 21
+        var value: SignedInt := initial * 2
+        var valid: Boolean := true
+    end TestCounter
+    type Group = record
+        var counters: array 1 .. 2 of TestCounter
+        var visits: SignedInt := 0
+    end Group
+    function create(length: Integer) returns createResult: array 1 .. length of Group =
+        begin
+        end create
+    initially
+        imports (var IO, create)
+        begin
+            var requested: SignedInt
+            IO.Read(requested)
+            begin
+                const length := requested
+                const groups := create(length)
+                for i in groups.IndexType loop
+                    assert (groups(i).visits = 0)
+                    assert (groups(i).counters(2).valid)
+                    if i > 1 then IO.Write(' ') end if
+                    IO.Write(groups(i).counters(1).value)
+                end loop
+                IO.WriteLn
+            end
+        end start
+end Main

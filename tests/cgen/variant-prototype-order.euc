@@ -1,0 +1,19 @@
+type Main = module
+    imports (var IO)
+    type Choice(tag: Boolean, extent: Integer) = record
+        case tag of
+            true => var number: SignedInt end true
+            false => var flag: Boolean end false
+        end case
+    end Choice
+    procedure Inspect(readonly value: Choice(parameter, parameter)) =
+        imports (Choice, var IO) begin
+        IO.WriteLn(value.extent, ' ', value.itsTag)
+    end Inspect
+    initially imports (Choice, Inspect, var IO) begin
+        var first: Choice(true, 2)
+        var second: Choice(false, 7)
+        Inspect(first)
+        Inspect(second)
+    end start
+end Main

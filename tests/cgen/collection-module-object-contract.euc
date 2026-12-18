@@ -1,0 +1,16 @@
+type TestBase(extent: Integer) = module
+  imports (extent) exports (var value)
+  var value: SignedInt := extent
+end TestBase
+type TestDirect(n: Integer) = TestBase(n + 1)
+type TestAlias(n: Integer) = pre (n < 5) TestBase(n + 1)
+type Main = module imports (TestDirect, TestAlias, var IO, var systemZone)
+  procedure Allocate(var objects: checkable collection of TestDirect(unknown), n: Integer) =
+    imports (var IO, var systemZone) begin
+    var pointer: ^objects := objects.nil
+    objects.New(pointer, n) IO.WriteLn(pointer^.value) objects.Free(pointer)
+  end Allocate
+initially imports (TestAlias, TestDirect, Allocate, var IO, var systemZone) begin
+  var cells: checkable collection of TestAlias(unknown)
+  Allocate(cells, 2)
+end start end Main

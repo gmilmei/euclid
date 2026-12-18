@@ -1,0 +1,13 @@
+type Main = module imports (var IO, var systemZone)
+initially imports (var IO, var systemZone) begin
+  type TestDomain(k: Integer) = pre (k > 0) 0 .. 9
+  type TestValue(n: Integer) = array 1 .. TestDomain(n).Ord(n) of SignedInt
+  procedure Allocate(var objects: checkable collection of TestValue(unknown),
+                     requested: Integer) = imports (var IO, var systemZone) begin
+    var pointer: ^objects := objects.nil
+    objects.New(pointer, requested)
+    IO.WriteLn('allocated') objects.Free(pointer)
+  end Allocate
+  var cells: checkable collection of TestValue(unknown)
+  Allocate(cells, 0)
+end start end Main

@@ -1,0 +1,2 @@
+machine-runtime.euc:17:9: error: read of an uninitialized record field 'high'
+machine-runtime.euc:4:5: note: record field is declared here

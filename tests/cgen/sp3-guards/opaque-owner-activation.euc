@@ -1,0 +1,18 @@
+type Main = module imports (var IO)
+
+initially imports (var IO) begin
+function Create(number: SignedInt) returns result:
+  module imports (number) exports (:=, TestChild with (:=, =, Read))
+    type TestChild = module imports (number) exports (:=, =, Read)
+      function Read returns result: SignedInt = imports (number)
+        begin return (number) end Read
+    end TestChild
+  end module = begin end Create
+const leftOwner := Create(42)
+const rightOwner := Create(42)
+var left: leftOwner.TestChild
+var right: rightOwner.TestChild
+IO.WriteLn(left = right)
+end start
+
+end Main

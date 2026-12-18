@@ -1,0 +1,34 @@
+type TestBox(value: Integer) = module exports (:=, Read, Set)
+  var number: SignedInt := value
+  function Read returns r: SignedInt = imports (number)
+  begin return (number) end Read
+  procedure Set(n: SignedInt) = imports (var number)
+  begin number := n end Set
+end TestBox
+
+type TestLibrary(owner: Integer) = module imports (TestBox) exports (TestKind with (:=, Read, Set))
+  type TestKind = TestBox(owner)
+end TestLibrary
+
+type Main = machine dependent module imports (TestLibrary, var systemZone)
+initially imports (TestLibrary, var systemZone)
+begin
+  var input: SignedInt := 21
+  const seed := input
+  const otherSeed := input
+  var sources: counted collection of TestLibrary(seed).TestKind
+  var targets: counted collection of TestLibrary(otherSeed).TestKind
+  type SourceRef = ^sources
+  type TargetRef = ^targets
+  converter TestView(SourceRef) returns TargetRef
+  var p: SourceRef := sources.nil
+  var q: TargetRef := targets.nil
+  sources.New(p)
+  q := TestView(p)
+  assert (q^.Read = 21)
+  p := sources.nil
+  q^.Set(42)
+  assert (q^.Read = 42)
+  q := targets.nil
+end start
+end Main

@@ -1,0 +1,28 @@
+type Main = module
+    imports (var IO)
+    function create(length: Integer, seed: Integer)
+        returns createResult: array 1 .. length of SignedInt =
+        begin
+            for i in createResult.IndexType loop
+                createResult(i) := seed + i - 1
+            end loop
+        end create
+    initially
+        imports (var IO, create)
+        begin
+            var input: SignedInt
+            IO.Read(input)
+            begin
+                const template := create(2, input)
+                type Group = record
+                    var copy: array 1 .. 2 of SignedInt := template
+                    var last: SignedInt := template(2)
+                end Group
+                var groups: array 1 .. 2 of Group
+                groups(1).copy(2) := input + 2
+                assert (groups(2).copy(2) = input + 1)
+                assert (template(2) = input + 1)
+                IO.WriteLn(groups(1).copy(2), ' ', groups(2).last)
+            end
+        end start
+end Main

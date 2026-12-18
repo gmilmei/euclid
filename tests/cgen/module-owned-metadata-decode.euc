@@ -1,0 +1,20 @@
+type Main = machine dependent module
+initially begin
+  var input: SignedInt := 50
+  const n := input
+  type TestBox = module imports (n) exports (:=, Read, Set, TestWord)
+    type TestWord = 1 .. n
+    var number: TestWord := n
+    function Read returns result: SignedInt = imports (number)
+    begin return (number) end Read
+    procedure Set(value: SignedInt) = imports (var number)
+    begin number := value end Set
+  end TestBox
+  converter Decode(SignedInt) returns TestBox
+  var data: TestBox
+  data := Decode(42)
+  assert (data.Read = 42)
+  data.Set(43)
+  assert (data.Read = 43)
+end start
+end Main

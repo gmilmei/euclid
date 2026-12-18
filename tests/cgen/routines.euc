@@ -1,0 +1,19 @@
+type Main = module
+    var total: SignedInt := 0
+    function twice(n: Integer) returns result: SignedInt =
+        begin
+            var local: SignedInt := n * 2
+            return (local)
+        end twice
+    procedure accumulate(n: Integer) =
+        imports (var total)
+        begin
+            total := total + n
+        end accumulate
+    initially
+        imports (twice, accumulate, var total)
+        begin
+            accumulate(twice(3) + twice(4))
+            assert (total = 14)
+        end start
+end Main

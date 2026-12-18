@@ -1,0 +1,7 @@
+type Main = module
+procedure Work(last: Integer, value: 1 .. last) = begin var copy: 1 .. 3 := value assert (copy = 4) end Work
+initially imports (Work) begin
+Work(3, 4)
+end start
+
+end Main

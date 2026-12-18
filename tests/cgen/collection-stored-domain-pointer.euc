@@ -1,0 +1,41 @@
+type Main = module imports (var IO, var systemZone)
+initially imports (var IO, var systemZone) begin
+  type TestPool = module imports (var systemZone) exports (var cells)
+    var cells: counted collection of SignedInt
+  end TestPool
+  var pools: array 1 .. 2 of TestPool
+  var index: SignedInt := 1
+  type TestLink = ^pools(index).cells
+  type TestSeed = record var link: TestLink end TestSeed
+  type TestBase(link: TestLink, original: TestSeed) =
+    array 0 .. Boolean.Ord(link = original.link) of SignedInt
+  type TestAlias(seed: TestSeed) = TestBase(seed.link, seed)
+  type TestDirect(seed: TestSeed) =
+    array 0 .. Boolean.Ord(seed.link = seed.link) of SignedInt
+  procedure Allocate(var objects: checkable collection of TestDirect(unknown),
+                     var p: ^objects, seed: TestSeed) =
+    imports (var systemZone) begin
+    objects.New(p, seed) p^(0) := 0 p^(1) := 42
+  end Allocate
+  procedure Forward(var objects: checkable collection of TestDirect(unknown),
+                    var p: ^objects, seed: TestSeed) =
+    imports (Allocate, var systemZone) begin
+    procedure Inner = imports (Allocate, var objects, var p, seed, var systemZone)
+      begin Allocate(objects, p, seed) end Inner
+    Inner
+  end Forward
+  var cells: checkable collection of TestAlias(unknown)
+  var p: ^cells := cells.nil
+  var target: TestLink := pools(1).cells.nil
+  var seed: TestSeed
+  index := 2
+  pools(1).cells.New(target) target^ := 7 seed.link := target
+  Allocate(cells, p, seed)
+  seed.link := pools(1).cells.nil
+  IO.WriteLn(target^.refCount)
+  begin const saved := p^ cells.Free(p)
+    IO.WriteLn(saved(1), ' ', saved.link^, ' ', target^.refCount)
+    target := pools(1).cells.nil
+    IO.WriteLn(saved.link^, ' ', saved.link^.refCount)
+  end
+end start end Main

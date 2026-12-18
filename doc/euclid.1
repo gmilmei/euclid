@@ -1,0 +1,254 @@
+.TH EUCLID 1 "December 2026" "Euclid" "User Commands"
+.SH NAME
+euclidc \- translate Euclid source to C or a native executable
+.SH SYNOPSIS
+.B euclidc
+.RI [ OPTION ]... " SOURCE"
+.SH DESCRIPTION
+.B euclidc
+implements a documented modern profile of the historical Euclid language.
+It translates the main source and its selected includes into one C
+translation unit.  By default it invokes a C compiler and produces an
+executable.  GCC or Clang and the installed Euclid runtime headers are
+needed for that step.
+.PP
+The runtime is header based.  It is compiled into the generated program;
+there is no separately linked Euclid shared or static runtime library.
+Generating C with
+.B \-\-emit-c
+does not require running the external C compiler.
+.PP
+Program startup constructs an implicit instance of the visible module type
+.BR Main .
+Its initial action runs normally, and normal shutdown performs its final
+actions.  Defining other module types does not instantiate them.
+.SH OPTIONS
+.TP
+.BR \-h ", " \-\-help
+Display brief command-line help and exit.
+.TP
+.B \-\-version
+Print the compiler version and exit. No source file is required.
+.TP
+.B \-v
+Show compilation phases on standard error: loading/parsing, semantic
+checking, C generation, external compilation/linking and successful completion.
+Only phases reached by the selected mode are reported.
+.TP
+.B \-vv
+Also show source paths and sizes, individual semantic steps, entry and
+runtime settings, the external C compiler argument vector and the output path.
+Repeating \-v has the same effect; two is the maximum detail level.
+Arguments are quoted for display, with line breaks and tabs escaped.
+Progress is disabled by default. Both levels work with checking, debug and
+report modes; standard output and exit status are unchanged.
+.TP
+.B \-\-check-syntax
+Check lexical and grammatical correctness of the specified file only.
+Do not load includes or generate output.  No entry module is required.
+.TP
+.B \-\-emit-c
+Produce C source instead of an executable.
+.TP
+.BI \-o " FILE"
+Write to FILE.  Without this option, C output replaces the source extension
+with .c; executable output removes the extension.  An extensionless source
+name gets .out for executable output.  Overwriting the source is rejected.
+.TP
+.B \-O
+Use the external C compiler's \-O2 optimization instead of \-O0.
+This does not control language checks and is valid only for executable
+output.
+.TP
+.BI \-\-main " NAME"
+Use another visible module type as the entry type.  NAME is case sensitive
+and must identify a parameterless type or an alias of a bound prototype
+application, not an existing module variable.  Valid for executable/C
+output and legality reports.
+.TP
+.BI \-I " DIR"
+Append an include directory.  The attached spelling \-IDIR is also accepted.
+Repeat to add directories in search order.
+.TP
+.B \-\-no-checks
+Disable optional runtime language checks globally.  Valid for executable
+and C output.  See CHECKING POLICY below.
+.TP
+.B \-\-enable-real
+Enable the binary64 Real type, real literals and the built-in RealMath
+module.  The external C compilation automatically links the mathematics
+library.  Real operands require explicit integer conversions.
+.TP
+.B \-\-list-legality
+Write the partial legality report to standard output.  It describes
+observed scalar range checks; it is not a complete verifier export or a
+proof that the program is correct.
+.TP
+.BI \-\-legality-format " FORMAT"
+Choose json (the default) or text for a legality report.  Requires
+.BR \-\-list-legality .
+The spelling \-\-legality-format=FORMAT is also accepted.
+.TP
+.BI \-\-debug= MODE
+Run an internal diagnostic mode: tokens, declarations, names, imports,
+types, expression-ast or ast.  These modes do not generate an executable.
+Their formats may change without notice.  expression-ast expects an
+expression fragment instead of a complete source unit.
+.TP
+.B \-\-help-debug
+Describe the internal modes and exit.
+.TP
+.B \-\-
+Treat subsequent arguments as filenames, including names beginning with
+an option prefix.
+.PP
+Conflicting frontend modes are rejected.  Syntax and debug modes do not
+accept output filenames, optimization, a selected entry type or disabled
+runtime checks.  Only one source operand is accepted.
+.SH INCLUDE RESOLUTION
+A relative include name is resolved first against the compiler invocation's
+working directory and then against each \-I directory in argument order.
+The including file's directory is not implicitly searched.  The whole
+written include path is retained at every nesting level.
+.PP
+For example, an include of src/numbers.euc with \-I lib first searches
+./src/numbers.euc and then lib/src/numbers.euc.  A read or syntax error in
+the first found file is diagnosed rather than hidden by trying another
+candidate.  Absolute include names are used directly.  The main source
+operand is not searched in \-I.
+.PP
+Canonical source paths share unit and definition identity across repeated
+includes.  Includes select definitions and their dependencies; they are
+not text substitution or separate compilation.  Euclid include paths are
+not passed to the C compiler.
+.SH CHECKING POLICY
+Optional checks are enabled by default: initialization, scalar ranges,
+array bounds, dynamic type compatibility, overlap, variant bindings,
+assertions, routine pre/postconditions and module invariants.
+Lexical checked/not checked clauses control local definition policy.
+.PP
+With \-\-no-checks, explicit optional conditions are not evaluated at all.
+Normal actions, value operations, type contexts and ownership transfers
+remain.  Static errors, native layout/allocation limits, allocation failure,
+I/O status contracts and necessary representation operations are not
+removed.  Real-to-integer conversions still reject NaN, infinity and
+out-of-range results before a C cast.
+.PP
+Unchecked native addition, subtraction, multiplication and negation use
+word arithmetic.  Other violations of disabled checks have no promised
+result or diagnostic.  This option is not a way to make expired pointers,
+illegal access rights or malformed input valid.
+.SH LANGUAGE AND LIBRARIES
+Euclid provides explicit imports/exports, parameterized types, records and
+variants, modules with instance state and lifetime, arrays, sets, collections
+and pointers.  Grammar separator semicolons are optional; commas are not.
+Comments use non-nesting braces.  Strings use apostrophes and dollar escapes.
+Identifiers are ASCII; character and string values use Unicode scalars.
+.PP
+The IO extension provides standard streams and opaque TextFile/BinaryFile
+instances with explicit status records.  File operations use the instance's
+normal access rights.  Files are not freely copyable handles.  Binary I/O
+uses documented little-endian scalar encodings, not arbitrary memory dumps.
+.PP
+With \-\-enable-real, RealMath provides explicit conversions, elementary
+functions, rounding, predicates and Pi/E/NaN/Infinity.  Real is not an ordinal
+index, set base or subrange base.  IEEE NaN, infinity and signed zero follow
+the native binary64 semantics.
+.SH DIAGNOSTICS
+Messages normally use file:line:column followed by error or note.
+Line and column numbers are one based; columns count source bytes rather
+than display cells.  Range errors include values and bounds where available.
+.PP
+The driver creates temporary files next to the requested output and
+publishes the output only after successful generation.  Failed builds
+preserve a pre-existing output.  Temporary files are cleaned on handled
+failure paths.  C compiler arguments are passed without shell evaluation.
+.SH ENVIRONMENT
+.TP
+.B CC
+External C compiler executable, default cc.  This is one executable name or
+path, not a shell command with arguments.  Use a wrapper for extra flags.
+.SH FILES
+.TP
+.I PREFIX/share/euclid/runtime/
+Runtime headers used when compiling generated C.  The installation build
+records this path; moving the compiler alone does not relocate it.
+.TP
+.I PREFIX/share/doc/euclid/MANUAL.md
+Complete user manual, extensions and documented conformance boundaries.
+.TP
+.I PREFIX/share/doc/euclid/IMPLEMENTATION.md
+Compiler architecture and development reference.
+.TP
+.I PREFIX/share/doc/euclid/examples/
+Example Euclid programs.
+.SH EXIT STATUS
+.TP
+.B 0
+Success.
+.TP
+.B 1
+Source, semantic or code-generation error, or external C compilation failure.
+A nonzero C compiler exit or termination by signal is reported here.
+.TP
+.B 2
+Invalid invocation, source-file I/O error or driver infrastructure failure,
+such as inability to create or wait for a child process.
+.PP
+Generated programs have their own execution status.  Runtime language errors
+terminate the program; native machine-code faults are not ordinary language
+diagnostics.
+.SH EXAMPLES
+Compile and run:
+.PP
+.nf
+    euclidc hello.euc
+    ./hello
+.fi
+.PP
+Inspect C output, then compile it separately:
+.PP
+.nf
+    euclidc --emit-c -o hello.c hello.euc
+    cc -std=c17 -I/usr/local/share/euclid/runtime hello.c -o hello
+.fi
+.PP
+Choose a module and include paths:
+.PP
+.nf
+    euclidc -I lib -I vendor --main Runner -o application main.euc
+.fi
+.PP
+Enable real arithmetic, or inspect internal syntax:
+.PP
+.nf
+    euclidc --enable-real -O real.euc
+    euclidc --debug=ast main.euc
+    euclidc --check-syntax -- --input.euc
+.fi
+.SH LIMITATIONS
+Integer evaluation uses native signed/unsigned 64-bit carriers, not
+arbitrary precision.  The machine interface is frozen at its documented
+profile: known live targets and supported layouts, not reconstruction of
+arbitrary objects from foreign bytes.  Some external/runtime traversals
+retain explicit depth guards.  Native code bodies require the target CPU's
+bytes and its actual generated C calling convention.
+.PP
+The compiler does not provide general FFI, persisted separate-compilation
+interfaces, a standalone formatter or a complete verifier export.
+Historical staged test coverage is not a claim of unrestricted language
+conformance.  Consult MANUAL.md for exact boundaries and interpretations.
+.SH LICENSE
+The compiler, runtime and original project materials are GPL-3.0-or-later.
+The historical Euclid report has separate rights and is not relicensed by
+this project.  The software is provided without warranty.
+.SH SEE ALSO
+.BR cc (1),
+.BR gcc (1),
+.BR clang (1),
+.BR make (1),
+.BR emacs (1)
+.PP
+The installed MANUAL.md and IMPLEMENTATION.md provide the complete project
+reference.  The source repository additionally retains the historical
+report in Markdown and PDF.

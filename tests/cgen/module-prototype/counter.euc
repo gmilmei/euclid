@@ -1,0 +1,20 @@
+type TestCounter(seed: Integer) = pre (seed > 0) module
+    imports (var IO)
+    exports (Read, Add)
+
+    var value: SignedInt := seed
+
+    function Read returns result: SignedInt = imports (value) begin
+        return (value)
+    end Read
+
+    procedure Add(amount: Integer) = imports (var value) begin
+        value := value + amount
+    end Add
+
+    invariant (value >= seed)
+
+    finally imports (value, var IO) begin
+        IO.WriteLn(value)
+    end finish
+end TestCounter

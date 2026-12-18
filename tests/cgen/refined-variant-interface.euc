@@ -1,0 +1,19 @@
+type Main = module
+    type Library = module
+        exports (Choice with (:=))
+        type Choice(tag: Boolean) = record
+            case tag of
+                true => var number: SignedInt := 21 end true
+                false => var letter: Char := $Q end false
+            end case
+        end Choice
+    end Library
+    procedure Inspect(value: Library.Choice(parameter)) = begin
+        case item := value of
+            true => var saved: SignedInt := item.number end true
+            false => end false
+        end case
+    end Inspect
+    initially begin
+    end start
+end Main

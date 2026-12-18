@@ -1,0 +1,36 @@
+type Main = module imports (var systemZone)
+    initially imports (var systemZone) begin
+        var cells: counted collection of SignedInt
+        type TestLink = ^cells
+        const empty: TestLink := cells.nil
+        var first, second: TestLink := empty
+        type TestCell = module imports (TestLink, empty)
+            exports (:=, var link)
+            var link: TestLink := empty
+        end TestCell
+        type TestPayload = array 1 .. 2 of TestCell
+        var initial, other: TestPayload
+        cells.New(first)
+        cells.New(second)
+        initial(1).link := first
+        other(1).link := second
+        begin
+            const firstCount := first^.refCount
+            const secondCount := second^.refCount
+            begin
+                const seed := initial
+                const replacement := other
+                var left, right: TestPayload := seed
+                right := replacement
+                right := left
+                left := replacement
+                assert (right(1).link = first)
+                assert (left(1).link = second)
+                left := left
+                assert (left(1).link = second)
+            end
+            assert (first^.refCount = firstCount)
+            assert (second^.refCount = secondCount)
+        end
+    end start
+end Main

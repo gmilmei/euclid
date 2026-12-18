@@ -1,0 +1,9 @@
+type Application = module
+    const limit := 10
+    procedure run(var value: SignedInt) =
+        imports (limit)
+        pre (value <= limit)
+        begin
+            value := limit
+        end run
+end Application

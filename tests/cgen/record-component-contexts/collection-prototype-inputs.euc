@@ -1,0 +1,13 @@
+type Main = module imports (var IO, var systemZone)
+  type TestCell(number: Integer) = module exports (Read)
+    function Read returns result: SignedInt = imports (number)
+    begin return (number) end Read
+  end TestCell
+  var cells: counted collection of TestCell(unknown)
+initially imports (var cells, var IO, var systemZone) begin
+  var first, second: ^cells := cells.nil
+  cells.New(first, 42)
+  cells.New(second, 77)
+  IO.WriteLn(first^.Read, ' ', second^.Read)
+end start
+end Main

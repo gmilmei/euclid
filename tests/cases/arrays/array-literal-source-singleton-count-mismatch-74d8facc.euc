@@ -1,0 +1,7 @@
+type Main = module
+
+initially begin
+var requested: SignedInt := 2 const n := requested const seed: array 1 .. n of SignedInt := (21, 42) type TestMatrix = array 1 .. n of array 1 .. 2 of SignedInt const a: TestMatrix := (seed)
+end start
+
+end Main

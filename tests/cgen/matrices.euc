@@ -1,0 +1,26 @@
+type Main = module
+    imports (var IO)
+    type TestRow = array 1 .. 2 of SignedInt
+    type TestMatrix = array 1 .. 2 of TestRow
+    function make returns makeResult: TestMatrix =
+        imports (TestMatrix)
+        begin
+            const initial: TestMatrix := ((7, 14), (21, 42))
+            return (initial)
+        end make
+    procedure double(var values: TestRow) =
+        begin
+            for index in 1 .. 2 loop
+                values(index) := values(index) * 2
+            end loop
+        end double
+    initially
+        imports (var IO, TestMatrix, make, double)
+        begin
+            var values: TestMatrix := make
+            IO.Write(values(2)(2), ' ')
+            double(values(2))
+            IO.WriteLn(values(2)(2))
+            assert (values(1)(2) = 14)
+        end start
+end Main

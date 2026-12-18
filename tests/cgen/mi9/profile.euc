@@ -1,0 +1,52 @@
+{ Fixed host data, machine layouts and known pointer lifetimes together. }
+type Main = machine dependent module imports (var IO, var systemZone)
+  type TestPacket = machine dependent record
+    var low(at 0 bits 0 .. 31): 0 .. 4294967295
+    var high(at 4 bits 0 .. 31): 0 .. 4294967295
+  end TestPacket
+  type TestDevice = machine dependent module imports (TestPacket)
+    exports (var word, var row, var packet)
+    var word(at 1073741824): SignedInt
+    var row(at 1073741840): array 1 .. 2 of SignedInt
+    var packet(at 1073741856): TestPacket
+  end TestDevice
+  var device: TestDevice
+  converter ToPacket(UnsignedInt) returns TestPacket
+  converter ToWord(TestPacket) returns UnsignedInt
+  type TestWords = array 1 .. 1 of UnsignedInt
+  converter ToWords(UnsignedInt) returns TestWords
+  converter FromWords(TestWords) returns UnsignedInt
+  function Answer returns result: SignedInt = begin return (42) end Answer
+  converter Entry(function) returns AddressType
+  procedure Add(var value: SignedInt, amount: Integer) = begin
+    value := value + amount
+  end Add
+  function Read(value: TestPacket) returns result: UnsignedInt = begin
+    return (value.low + value.high)
+  end Read
+  initially imports (var device, TestPacket, ToPacket, ToWord, ToWords,
+    FromWords, Answer, Entry, Add, Read, var IO, var systemZone) begin
+    var roots: counted collection of SignedInt
+    type TestLink = ^roots
+    converter ToAddress(TestLink) returns AddressType
+    converter ToLink(AddressType) returns TestLink
+    var pointer, copy: TestLink := roots.nil
+    var address: AddressType
+    Add(device.word, 21)
+    device.packet := ToPacket(12884901890)
+    begin
+      const saved := device.packet
+      device.packet.low := 7
+      device.packet.high := 9
+      IO.WriteLn(device.word, ' ', device.row(1) + device.row(2), ' ',
+        Read(saved), ' ', FromWords(ToWords(ToWord(device.packet))))
+    end
+    roots.New(pointer)
+    pointer^ := device.word
+    address := ToAddress(pointer)
+    copy := ToLink(address)
+    pointer := roots.nil
+    IO.WriteLn(copy^, ' ', copy^.refCount, ' ', Entry(Answer) not = 0)
+    copy := roots.nil
+  end start
+end Main

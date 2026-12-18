@@ -1,0 +1,39 @@
+{ An acyclic counted list. Releasing its head releases the remaining nodes. }
+type Main = module
+    imports (var IO, var systemZone)
+
+    type Node = forward
+    var cells: counted collection of Node
+    type Link = ^cells
+    const empty: Link := cells.nil
+
+    type Node = record
+        var value: SignedInt := 0
+        var next: Link := empty
+    end Node
+
+    initially
+        imports (Node, Link, empty, var cells, var systemZone, var IO)
+    begin
+        var head: Link := empty
+        for number in 1 .. 10 loop
+            var item: Link := empty
+            cells.New(item)
+            item^.value := number
+            item^.next := head
+            head := item
+        end loop
+
+        begin
+            var cursor: Link := head
+            var total: SignedInt := 0
+            loop
+                exit when cursor = empty
+                total := total + cursor^.value
+                cursor := cursor^.next
+            end loop
+            IO.WriteLn(total)
+        end
+        head := empty
+    end start
+end Main

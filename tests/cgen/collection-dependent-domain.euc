@@ -1,0 +1,25 @@
+type Main = module imports (var IO, var systemZone)
+initially imports (var IO, var systemZone) begin
+  type TestDomain(k: Integer) = pre (k > 0) 0 .. 9
+  type TestBase(k: Integer, leftValue, rightValue: TestDomain(k)) =
+    record
+      const accepted: Boolean := k = 0 or TestDomain(k).Ord(leftValue) >= 0
+      var value: SignedInt
+    end TestBase
+  type TestDirect(k, leftValue, rightValue: Integer) =
+    record
+      const accepted: Boolean := k = 0 or TestDomain(k).Ord(leftValue) >= 0
+      var value: SignedInt
+    end TestDirect
+  procedure Allocate(var objects: checkable collection of
+                       TestDirect(unknown, unknown, unknown), requested: Integer) =
+    imports (var IO, var systemZone) begin
+    var pointer: ^objects := objects.nil
+    objects.New(pointer, requested, 1, 2)
+    pointer^.value := 42
+    IO.WriteLn(pointer^.value)
+    objects.Free(pointer)
+  end Allocate
+  var cells: checkable collection of TestBase(unknown, unknown, unknown)
+  Allocate(cells, 1)
+end start end Main

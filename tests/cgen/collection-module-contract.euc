@@ -1,0 +1,28 @@
+type TestOwner(limit: Integer) = module
+  imports (limit, var IO, var systemZone)
+  exports (Run)
+  type TestBase(extent: Integer) = array 1 .. extent of SignedInt
+  type TestDirect(n: Integer) = array 1 .. n + 1 of SignedInt
+  const ceiling := limit
+  function Accept(n: Integer) returns result: Boolean = imports (ceiling)
+    begin return (n < ceiling) end Accept
+  type TestAlias(n: Integer) = pre (Accept(n)) TestBase(n + 1)
+  var cells: checkable collection of TestAlias(unknown)
+  procedure Allocate(var objects: checkable collection of TestDirect(unknown), n: Integer) =
+    imports (var IO, var systemZone) begin
+    var pointer: ^objects := objects.nil
+    objects.New(pointer, n) pointer^(1) := 42
+    IO.WriteLn(pointer^(1)) objects.Free(pointer)
+  end Allocate
+  procedure Run(n: Integer) = imports (var cells, Allocate, var IO, var systemZone) begin
+    Allocate(cells, n)
+  end Run
+end TestOwner
+type Main = module imports (TestOwner, var IO, var systemZone)
+initially imports (TestOwner, var IO, var systemZone) begin
+  var input: SignedInt := 9
+  const savedLimit := input
+  var owner: TestOwner(savedLimit)
+  input := 0
+  owner.Run(2) owner.Run(3)
+end start end Main

@@ -1,0 +1,15 @@
+type Main = module imports (var systemZone)
+initially imports (var systemZone) begin
+  type Payload(n: Integer) = record
+    var items: array 1 .. n of SignedInt
+  end Payload
+  function Make(n: Integer) returns result: Payload(n) =
+    imports (Payload) begin assert (false) end Make
+  type Values(n: Integer) = array 1 .. Make(n).items.alignment of SignedInt
+  var cells: checkable collection of Values(unknown)
+  var pointer: ^cells := cells.nil
+  cells.New(pointer, 3)
+  pointer^(8) := 42
+  assert (pointer^.IndexType.last = 8 and pointer^(8) = 42)
+  cells.Free(pointer)
+end start end Main

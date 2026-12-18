@@ -1,0 +1,28 @@
+type Maker = module
+    imports (var IO)
+    exports (Show)
+
+    procedure Show(n: Integer) = imports (var IO) begin
+        type TestLocal = module
+            imports (n, var IO)
+            exports (Read)
+            const seed := n
+            var data: array 1 .. seed of SignedInt
+            function Read returns readResult: SignedInt = imports (data) begin
+                return (data(data.IndexType.last))
+            end Read
+            initially imports (seed, var data) begin
+                for i in data.IndexType loop
+                    data(i) := seed + i
+                end loop
+            end start
+            invariant (data(data.IndexType.last) >= seed)
+            finally imports (seed, data, var IO) begin
+                IO.WriteLn(data(data.IndexType.last) + seed)
+            end finish
+        end TestLocal
+
+        var value: TestLocal
+        IO.WriteLn(value.Read)
+    end Show
+end Maker

@@ -1,0 +1,7 @@
+type TestCounter(seed: Integer) = module exports (:=, Read, Add) var value: SignedInt := seed function Read returns result: SignedInt = imports (value) begin return (value) end Read procedure Add(amount: Integer) = imports (var value) begin value := value + amount end Add end TestCounter type Main = module imports (TestCounter, var IO)
+var k: SignedInt := 21 const n := k var input: TestCounter(n) const seed: TestCounter(21) := input type TestBox = module imports (seed) exports (:=, Read) function Read returns r: SignedInt = imports (seed) begin return (seed.Read) end Read end TestBox function Make returns result: TestBox = begin end Make
+initially imports (Make, var IO) begin
+const saved := Make IO.WriteLn(saved.Read)
+end start
+
+end Main

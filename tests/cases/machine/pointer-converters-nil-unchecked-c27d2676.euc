@@ -1,0 +1,7 @@
+type Main = machine dependent module imports (var systemZone)
+
+initially imports (var systemZone) begin
+var cells: counted collection of SignedInt type TestLink = ^cells converter ToAddress(TestLink) returns AddressType converter FromAddress(AddressType) returns TestLink var p, q: TestLink := cells.nil assert (ToAddress(p) = 0 and FromAddress(0) = p)
+end start
+
+end Main

@@ -1,0 +1,18 @@
+type TestCell(n: Integer) = module
+    exports (:=, var value)
+    var value: SignedInt := n
+end TestCell
+
+type Main = module imports (TestCell)
+    initially imports (TestCell) begin
+        var input: SignedInt := 2
+        const count := input
+        var values: array 1 .. count of TestCell(21)
+        const saved := values
+        function Read returns result: SignedInt = imports (saved) begin
+            return (saved(1).value)
+        end Read
+        values(1).value := 42
+        assert (Read = 21 and values(1).value = 42)
+    end start
+end Main

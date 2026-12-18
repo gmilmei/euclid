@@ -1,0 +1,32 @@
+type Main = module imports (var IO)
+  type TestRows(seed, width: Integer) = array 1 .. 2 of record
+    const tag := seed
+    var value: SignedInt := seed + 1
+    var values: array 1 .. width of SignedInt
+  end record
+initially imports (TestRows, var IO)
+begin
+  function MeasureCount returns r: SignedInt = begin return (8765) end MeasureCount
+  var input: SignedInt := 42
+  var size: SignedInt := 3
+  const seed := input
+  const width := size
+  type TestItem = TestRows(MeasureCount - 8723, width).ComponentType
+  type TestOther = TestRows(27, 5).ComponentType
+  input := 9
+  size := 9
+  begin
+    procedure Use = imports (TestItem, TestOther, var IO) begin
+    var item: TestItem
+    var other: TestOther
+    assert (item.tag = 42 and item.value = 43)
+    assert (other.tag = 27 and other.value = 28)
+    assert (item.values.IndexType.last = 3 and other.values.IndexType.last = 5)
+    item.values(3) := item.value
+    other.values(5) := other.value
+    IO.WriteLn(item.values(3) + other.values(5))
+    end Use
+    Use
+  end
+end start
+end Main

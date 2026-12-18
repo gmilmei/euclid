@@ -1,0 +1,80 @@
+type TestStage(k: Integer) = module
+  exports (:=, var middle, TestMiddle with (:=, TestSelected with (:=, Read)), var value)
+  var value: SignedInt := k
+  type TestMiddle = module imports (k) exports (:=, TestSelected with (:=, Read))
+    type Group(offset: Integer) = module
+      imports (k)
+      exports (Family with (TestInner with (:=, Read, total)))
+      type Family = module
+        imports (k, offset)
+        exports (TestInner with (:=, Read, total))
+        type TestInner(n: Integer) = module
+          imports (k, offset)
+          exports (:=, Read, total)
+          const total := k + offset + n
+          var stored: array 1 .. n of SignedInt
+          function Read returns result: SignedInt = imports (stored, n)
+          begin return (stored(n)) end Read
+          initially imports (var stored, total)
+          begin
+            for i in stored.IndexType loop stored(i) := total end loop
+          end start
+        end TestInner
+      end Family
+    end Group
+    type TestSelected(n: Integer) = Group(n).Family.TestInner(n)
+  end TestMiddle
+  var middle: TestMiddle
+end TestStage
+
+type TestOwner(seed: Integer) = module
+  imports (TestStage)
+  exports (:=, var value, Produce, TestSelected with (:=, Read))
+  var value: SignedInt := seed
+  function Produce(extra: Integer) returns r: TestStage(seed + extra) =
+    imports (seed)
+  begin end Produce
+  type TestSelected(extra: Integer) = Produce(extra).middle.TestSelected(extra)
+end TestOwner
+
+type TestFactory = module imports (TestOwner) exports (Build)
+  function Build(seed, count: Integer)
+    returns r: array 1 .. count of TestOwner(seed) =
+  begin
+    for i in r.IndexType loop r(i).value := seed + 10 * i end loop
+  end Build
+end TestFactory
+
+type TestLibrary(seed, count, index: Integer) = module
+  imports (TestFactory)
+  exports (:=, TestSelected with (:=, Read), Read)
+  const owners := TestFactory.Build(seed, count)
+  type TestSelected(extra: Integer) = owners(index).TestSelected(extra)
+  function Read(extra: Integer) returns r: SignedInt =
+    imports (TestSelected)
+  begin var value: TestSelected(extra) return (value.Read) end Read
+end TestLibrary
+
+type Main = module imports (TestLibrary, var IO)
+initially imports (TestLibrary, var IO)
+begin
+  function Make(seed, count, index: Integer)
+    returns r: TestLibrary(seed, count, index) = begin end Make
+  var input: SignedInt := 21
+  const seed := input
+  const owner := Make(seed, 3, 2)
+  type TestSelected(extra: Integer) = owner.TestSelected(extra)
+  function Get(extra: Integer) returns r: TestSelected(extra) = begin end Get
+  function Via(viaSeed, count, index, extra, width, pick: Integer, values: array 1 .. width of TestLibrary(viaSeed, count, index))
+    returns r: values(pick).TestSelected(extra) = begin end Via
+  function MakeLibraries(makeLibrariesSeed, count, index: Integer)
+    returns r: array 1 .. 2 of TestLibrary(makeLibrariesSeed, count, index) = begin end MakeLibraries
+  const libraries := MakeLibraries(seed, 3, 2)
+  var local: TestSelected(4)
+  const saved := Via(seed, 3, 2, 5, 2, 2, libraries)
+  assert (local.Read = 33 and saved.Read = 36 and owner.Read(6) = 39)
+  input := 90
+  begin var copy: saved.ItsType assert (copy.Read = 36) end
+  IO.WriteLn(saved.Read)
+end start
+end Main

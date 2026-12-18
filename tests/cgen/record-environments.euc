@@ -1,0 +1,59 @@
+type Main = module
+    imports (var IO)
+    pervasive function twice(value: Integer) returns result: SignedInt =
+        begin
+            return (value * 2)
+        end twice
+    function create(depth: Integer, seed: Integer, count: Integer,
+                    width: Integer, values: array 1 .. width of SignedInt)
+        returns createResult: array 1 .. count of record
+            const tag := seed
+            const positive := seed >= 0
+            const marker := $Ω
+            var items: array 1 .. 2 of record
+                const itemTag := seed * 2
+                var payload: array 1 .. 2 of SignedInt := values
+                var value: SignedInt := seed
+            end record
+            var total: SignedInt := twice(seed)
+        end record =
+        imports (create)
+        begin
+            if depth > 0 then
+                return (create(depth - 1, seed, count, width, values))
+            end if
+        end create
+    function calculate(seed: Integer) returns result: SignedInt =
+        imports (create)
+        begin
+            const initial: array 1 .. 2 of SignedInt := (21, 42)
+            var data: array 1 .. 2 of SignedInt := initial
+            const first := create(2, seed, 2, 2, data)
+            data(2) := 7
+            begin
+                const second := create(1, seed, 2, 2, data)
+                const saved := first
+                function measure returns measureResult: SignedInt =
+                    imports (saved)
+                    begin
+                        assert (saved(1).positive = (saved(1).tag >= 0))
+                        assert (saved(1).marker = $Ω)
+                        assert (saved(2).items(2).value = saved(1).tag)
+                        return (saved(2).items(2).itemTag +
+                                saved(1).items(1).payload(2) +
+                                saved(2).total + saved(1).tag)
+                    end measure
+                assert (first not = second)
+                assert (first(1).items(1).payload(2) = 42)
+                assert (second(2).items(2).payload(2) = 7)
+                return (measure + second(1).items(1).payload(2))
+            end
+        end calculate
+    initially
+        imports (var IO, calculate)
+        begin
+            var input: SignedInt
+            IO.Read(input)
+            IO.WriteLn(calculate(input))
+        end start
+end Main

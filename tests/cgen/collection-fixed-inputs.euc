@@ -1,0 +1,22 @@
+type Main = module
+    imports (var IO, var systemZone)
+    initially imports (var IO, var systemZone) begin
+        type Buffer(width, base: Integer) = array base .. base + width - 1 of SignedInt
+        var expectedInput: SignedInt := 10
+        const expectedBase := expectedInput
+        procedure Create(var objects: checkable collection of Buffer(unknown, expectedBase)) =
+            imports (var systemZone, var IO) begin
+            var pointer: ^objects := objects.nil
+            objects.New(pointer, 2)
+            pointer^(10) := 42
+            IO.WriteLn(pointer^(10), ' ', pointer^.base)
+            objects.Free(pointer)
+        end Create
+        var providedInput: SignedInt := 10
+        const providedBase := providedInput
+        var cells: checkable collection of Buffer(unknown, providedBase)
+        expectedInput := 71
+        providedInput := 99
+        Create(cells)
+    end start
+end Main

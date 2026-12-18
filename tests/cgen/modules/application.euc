@@ -1,0 +1,8 @@
+include TestNumbers from 'numbers.euc'; TestNumbers from './numbers.euc'
+type Main = module
+    imports (TestNumbers, var IO)
+    initially imports (TestNumbers, var IO) begin
+        var answer: TestNumbers.TestWord := TestNumbers.Answer
+        IO.WriteLn(SignedInt.Val(TestNumbers.TestWord.Ord(answer)))
+    end start
+end Main

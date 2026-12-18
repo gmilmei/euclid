@@ -1,0 +1,7 @@
+type TestCounter = module exports (var count, Add, Read) var count: SignedInt := 0 function Read returns r: SignedInt = imports (count) begin return (count) end Read procedure Add(n: Integer) = imports (var count) begin count := count + n end Add abstraction function Abstract returns r: SignedInt = begin return (0) end Abstract invariant (Abstract = 0) end TestCounter type Main = module imports (TestCounter)
+
+initially imports (TestCounter) begin
+var a: TestCounter
+end start
+
+end Main

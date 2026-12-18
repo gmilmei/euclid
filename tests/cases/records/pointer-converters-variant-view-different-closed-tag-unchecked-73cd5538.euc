@@ -1,0 +1,7 @@
+type Main = machine dependent module imports (var systemZone)
+
+initially imports (var systemZone) begin
+var cells: counted collection of SignedInt type TestLink = ^cells converter ToAddress(TestLink) returns AddressType converter FromAddress(AddressType) returns TestLink var p, q: TestLink := cells.nil type TestSource(tag: Boolean) = record var common: SignedInt := 7 case tag default true of true => var left: SignedInt := 21 end true false => var right: SignedInt := 42 end false end case end TestSource type TestTarget(tag: Boolean) = record var shared: SignedInt := 99 case tag default false of true => var word: UnsignedInt := 100 end true false => var other: UnsignedInt := 101 end false end case end TestTarget var sources: counted collection of TestSource(true) var targets: counted collection of TestTarget(false) type SourceRef = ^sources type TargetRef = ^targets converter TestView(SourceRef) returns TargetRef converter Address(SourceRef) returns AddressType converter Decode(AddressType) returns TargetRef var raw: SourceRef := sources.nil var view, other: TargetRef := targets.nil sources.New(raw) view := TestView(raw)
+end start
+
+end Main

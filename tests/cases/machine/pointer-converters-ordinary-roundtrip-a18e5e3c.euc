@@ -1,0 +1,7 @@
+type Main = machine dependent module imports (var systemZone)
+
+initially imports (var systemZone) begin
+var cells:  collection of SignedInt type TestLink = ^cells converter ToAddress(TestLink) returns AddressType converter FromAddress(AddressType) returns TestLink var p, q: TestLink := cells.nil cells.New(p) p^ := 42 begin const address := ToAddress(p) q := FromAddress(address) assert (q = p and q^ = 42 and address not = cells.Index(p))  end
+end start
+
+end Main

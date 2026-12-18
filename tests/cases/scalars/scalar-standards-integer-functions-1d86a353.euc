@@ -1,0 +1,7 @@
+type Main = module
+
+initially begin
+var n: SignedInt := -7 var u: UnsignedInt := UnsignedInt.last assert (Abs(n) = 7 and Odd(n) and not Odd(n + 1) and Abs(u) = u)
+end start
+
+end Main

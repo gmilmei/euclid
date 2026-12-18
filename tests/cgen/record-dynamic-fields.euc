@@ -1,0 +1,45 @@
+type Main = module
+    imports (var IO)
+    type TestRow(seed: Integer) = record
+        const tag := seed
+        var value: SignedInt := tag * 2
+    end TestRow
+    function calculate(count: Integer) returns result: SignedInt =
+        imports (TestRow)
+        begin
+            type TestTable = record
+                var marker: SignedInt := count + 7
+                var rows: array 1 .. count of TestRow(count)
+                var matrix: array 1 .. count of array -1 .. 1 of SignedInt
+                var tail: Char := $Ω
+            end TestTable
+            var data: TestTable
+            for i in data.matrix.IndexType loop
+                for j in data.matrix(i).IndexType loop
+                    data.matrix(i)(j) := i * 10 + j
+                end loop
+            end loop
+            begin
+                const saved := data
+                var copy: TestTable := saved
+                var total: SignedInt := saved.marker
+                assert (copy = saved and saved.tail = $Ω)
+                for i in copy.rows.IndexType loop
+                    copy.rows(i).value := copy.rows(i).value + i
+                    total := total + copy.rows(i).value +
+                             saved.rows(i).tag + saved.matrix(i)(1)
+                end loop
+                if count > 0 then
+                    assert (copy not = saved)
+                end if
+                return (total)
+            end
+        end calculate
+    initially
+        imports (var IO, calculate)
+        begin
+            var count: SignedInt
+            IO.Read(count)
+            IO.WriteLn(calculate(count))
+        end start
+end Main

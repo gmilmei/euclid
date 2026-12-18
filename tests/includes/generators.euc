@@ -1,0 +1,19 @@
+type GeneratorLibrary = module
+    exports (Total, Scan with (value, stop, Next))
+    type Scan = module
+        exports (value, stop, Next)
+        var value: SignedInt := 1
+        var stop: Boolean := false
+        procedure Next = imports (var value, var stop) begin
+            value := value + 1
+            stop := value > 3
+        end Next
+    end Scan
+    function Total returns result: SignedInt = imports (Scan) begin
+        var sum: SignedInt := 0
+        for item in Scan loop
+            sum := sum + item
+        end loop
+        return (sum)
+    end Total
+end GeneratorLibrary

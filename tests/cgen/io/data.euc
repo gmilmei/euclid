@@ -1,0 +1,104 @@
+type Main = module imports (var IO)
+initially imports (var IO) begin
+  var text: IO.TextFile
+  var binary: IO.BinaryFile
+  var state: IO.Status
+  var signedValue: SignedInt := 0
+  var unsignedValue: UnsignedInt := 0
+  var flag: Boolean := false
+  var letter: Char := $x
+  var narrow: 0 .. 9 := 7
+  var count: StringIndex := 0
+  var block: array -1 .. 3 of SignedInt
+  var buffer: String(8)
+  text.OpenWrite('values.txt', state)
+  text.Write(-9223372036854775808, state)
+  assert (state.kind = IO.Ok)
+  text.Write($ , state)
+  text.Write(18446744073709551615, state)
+  text.Write($ , state)
+  text.Write(true, state)
+  text.Write($ , state)
+  text.Write($Ω, state)
+  text.WriteLn(state)
+  text.WriteField(42, 5, state)
+  assert (state.kind = IO.Ok)
+  text.WriteField($Ω, 3, state)
+  text.WriteField('Hi', 4, state)
+  text.WriteField(false, 3, state)
+  text.WriteField(true, 6, state)
+  text.WriteField('unchanged', -1, state)
+  assert (state.kind = IO.RangeError)
+  text.WriteLn(state)
+  buffer(1) := $9
+  buffer(2) := $9
+  buffer(3) := $9
+  text.WriteText(buffer, 3, state)
+  assert (state.kind = IO.Ok)
+  text.Write(' false', state)
+  text.Close(state)
+  text.OpenRead('values.txt', state)
+  text.Read(signedValue, state)
+  assert (state.kind = IO.Ok and signedValue = -9223372036854775808)
+  text.Read(unsignedValue, state)
+  assert (state.kind = IO.Ok and unsignedValue = 18446744073709551615)
+  text.Read(flag, state)
+  assert (state.kind = IO.Ok and flag)
+  text.Read(letter, state)
+  assert (state.kind = IO.Ok and letter = $ )
+  text.Read(letter, state)
+  assert (state.kind = IO.Ok and letter = $Ω)
+  text.ReadLn(state)
+  assert (state.kind = IO.Ok)
+  text.ReadLn(state)
+  assert (state.kind = IO.Ok)
+  text.Read(narrow, state)
+  assert (state.kind = IO.RangeError and narrow = 7)
+  text.Read(flag, state)
+  assert (state.kind = IO.Ok and not flag)
+  text.Read(signedValue, state)
+  assert (state.kind = IO.EndOfFile and signedValue = -9223372036854775808)
+  text.Close(state)
+  binary.OpenWrite('values.bin', state)
+  binary.Write(-9223372036854775808, state)
+  assert (state.kind = IO.Ok)
+  binary.Write(18446744073709551615, state)
+  binary.Write(true, state)
+  binary.Write($Ω, state)
+  binary.WriteByte(0, state)
+  binary.WriteByte(255, state)
+  block(-1) := 0
+  block(0) := 255
+  block(1) := 127
+  binary.WriteBytes(block, 3, state)
+  assert (state.kind = IO.Ok)
+  binary.WriteBytes(block, 6, state)
+  assert (state.kind = IO.RangeError)
+  binary.WriteByte(-1, state)
+  assert (state.kind = IO.RangeError)
+  binary.Close(state)
+  binary.OpenRead('values.bin', state)
+  binary.Read(signedValue, state)
+  assert (state.kind = IO.Ok and signedValue = -9223372036854775808)
+  binary.Read(unsignedValue, state)
+  assert (state.kind = IO.Ok and unsignedValue = 18446744073709551615)
+  binary.Read(flag, state)
+  assert (state.kind = IO.Ok and flag)
+  binary.Read(letter, state)
+  assert (state.kind = IO.Ok and letter = $Ω)
+  binary.ReadByte(narrow, state)
+  assert (state.kind = IO.Ok and narrow = 0)
+  binary.ReadByte(narrow, state)
+  assert (state.kind = IO.RangeError and narrow = 0)
+  block(2) := 99
+  block(3) := 99
+  binary.ReadBytes(block, 5, count, state)
+  assert (state.kind = IO.EndOfFile and count = 3)
+  assert (block(-1) = 0 and block(0) = 255 and block(1) = 127)
+  assert (block(2) = 99 and block(3) = 99)
+  binary.Close(state)
+  text.OpenWrite('implicit.txt', state)
+  text.Write('closed at scope end', state)
+  assert (state.kind = IO.Ok)
+  IO.WriteLn('file data passed')
+end start end Main

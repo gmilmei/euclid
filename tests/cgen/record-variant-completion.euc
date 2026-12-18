@@ -1,0 +1,80 @@
+type Main = module
+    imports (var IO)
+    type TestEntry(tag: Boolean, count: Integer) = record
+        const width := count
+        case tag of
+            true => var data: array 1 .. count of SignedInt end true
+            false => var glyph: Char := $Z end false
+        end case
+    end TestEntry
+    type TestAlternate(size: Integer, kind: Boolean) = record
+        const width := size
+        case kind of
+            true => var data: array 1 .. size of SignedInt end true
+            false => var glyph: Char := $Z end false
+        end case
+    end TestAlternate
+    function create(source: TestEntry(parameter, parameter))
+        returns result: TestEntry(source.itsTag, source.count) =
+        imports (TestEntry)
+        begin
+            case selected := source of
+                true =>
+                    const value: TestEntry(source.itsTag, source.count) :=
+                        (2, (21, 42))
+                    result := value
+                end true
+                false =>
+                    const value: TestEntry(source.itsTag, source.count) := (2, $Z)
+                    result := value
+                end false
+            end case
+        end create
+    procedure change(var value: TestAlternate(parameter, any), delta: Integer) =
+        begin
+            case var selected bound to value of
+                true =>
+                    selected.data(2) := selected.data(2) + delta
+                end true
+                false => selected.glyph := $Y end false
+            end case
+        end change
+    function calculate(delta: Integer) returns result: SignedInt =
+        imports (TestEntry, TestAlternate, create, change)
+        begin
+            var first: TestEntry(true, 2)
+            var last: TestEntry(false, 2)
+            var values: array 1 .. 2 of TestEntry(any, 2)
+            first.data(1) := 0
+            first.data(2) := 0
+            values(1) := create(first)
+            values(2) := create(last)
+            begin
+                const saved := values
+                function sum returns sumResult: SignedInt = imports (saved) begin
+                    case selected := saved(1) of
+                        true => sumResult := selected.data(1) + selected.data(2)
+                        end true
+                        false => sumResult := 0 end false
+                    end case
+                end sum
+                var other: TestAlternate(2, any)
+                other := values(1)
+                change(other, delta)
+                values(1) := other
+                case selected := values(1) of
+                    true => result := sum + selected.data(2) end true
+                    false => assert (false) end false
+                end case
+                case selected := saved(2) of
+                    true => assert (false) end true
+                    false => assert (selected.glyph = $Z) end false
+                end case
+            end
+        end calculate
+    initially imports (var IO, calculate) begin
+        var delta: SignedInt
+        IO.Read(delta)
+        IO.WriteLn(calculate(delta))
+    end start
+end Main

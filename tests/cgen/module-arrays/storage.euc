@@ -1,0 +1,51 @@
+type TestCell(seed: Integer) = module
+    exports (:=, =, Read, Write, TestSeed)
+    var data: array 1 .. 2 of SignedInt
+    function TestSeed returns r: SignedInt = imports (seed) begin
+        return (seed)
+    end TestSeed
+    function Read returns r: SignedInt = imports (data) begin
+        return (data(1) + data(2))
+    end Read
+    procedure Write(value: Integer) = imports (var data) begin
+        data(1) := value
+    end Write
+    initially imports (seed, var data) begin
+        data(1) := seed
+        data(2) := seed + 1
+    end start
+    invariant (data(1) >= 0 and data(2) > 0)
+end TestCell
+
+type Main = module
+    imports (TestCell, var IO)
+    type TestItem = TestCell(7)
+    var owned: array 1 .. 3 of TestItem
+
+    procedure Fill(var cells: array 1 .. 3 of TestItem) = begin
+        cells(2).Write(21)
+    end Fill
+    procedure Check(readonly cells: array 1 .. 3 of TestItem, expected: Integer) =
+        begin assert (cells(2).Read = expected) end Check
+
+    initially imports (TestItem, Fill, Check, var owned, var IO) begin
+        var matrix: array 1 .. 2 of array 1 .. 3 of TestItem
+        var copy: array 1 .. 3 of TestItem
+        assert (owned(1).TestSeed = 7 and matrix(2)(3).TestSeed = 7)
+        Fill(owned)
+        Check(owned, 29)
+        copy := owned
+        assert (copy = owned and copy(2).Read = 29)
+        copy(2).Write(42)
+        assert (copy not = owned and owned(2).Read = 29 and copy(2).Read = 50)
+        matrix(2) := copy
+        assert (matrix(2)(2).Read = 50 and matrix(1)(2).Read = 15)
+        begin
+            function Observe returns r: SignedInt = imports (matrix) begin
+                return (matrix(2)(2).Read)
+            end Observe
+            assert (Observe = 50)
+            IO.WriteLn(Observe)
+        end
+    end start
+end Main

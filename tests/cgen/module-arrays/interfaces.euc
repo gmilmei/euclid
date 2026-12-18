@@ -1,0 +1,99 @@
+type TestCell(width: Integer) = module
+    exports (:=, =, Read, Size, Write)
+    var data: array 1 .. width of SignedInt
+    function Size returns r: SignedInt = imports (width) begin
+        return (width)
+    end Size
+    function Read returns r: SignedInt = imports (data, width) begin
+        r := 0
+        for i in 1 .. width loop r := r + data(i) end loop
+    end Read
+    procedure Write(value: Integer) = imports (var data, width) begin
+        for i in 1 .. width loop data(i) := value + i end loop
+    end Write
+    initially imports (var data, width) begin
+        for i in 1 .. width loop data(i) := i end loop
+    end start
+end TestCell
+
+type Main = module
+    imports (TestCell, var IO)
+    function Make(width: Integer, count: Integer)
+        returns r: array 1 .. count of TestCell(width) = begin end Make
+    function Relay(width: Integer, count: Integer,
+                   cells: array 1 .. count of TestCell(width))
+        returns r: array 1 .. count of TestCell(width) = begin
+        return (cells)
+    end Relay
+    function Sum(width: Integer, count: Integer,
+                 cells: array 1 .. count of TestCell(width))
+        returns r: SignedInt = imports (TestCell) begin
+        const snapshot: array 1 .. count of TestCell(width) := cells
+        function Fold returns foldResult: SignedInt = imports (snapshot, count) begin
+            foldResult := 0
+            for i in 1 .. count loop
+                foldResult := foldResult + snapshot(i).Read + snapshot(i).Size
+            end loop
+        end Fold
+        return (Fold)
+    end Sum
+    procedure Fill(width: Integer, count: Integer,
+                   var cells: array 1 .. count of TestCell(width)) = begin
+        for i in 1 .. count loop cells(i).Write(40) end loop
+    end Fill
+    procedure Forward(width: Integer, count: Integer,
+                      var cells: array 1 .. count of TestCell(width)) =
+        imports (Fill) begin
+        Fill(width, count, cells)
+    end Forward
+    procedure Check(width: Integer, count: Integer,
+                    readonly cells: array 1 .. count of TestCell(width)) = begin
+        for i in 1 .. count loop assert (cells(i).Size = width) end loop
+    end Check
+    function MatrixSum(width: Integer, count: Integer,
+        matrix: array 1 .. 2 of array 1 .. count of TestCell(width))
+        returns r: SignedInt = imports (Sum) begin
+        return (Sum(width, count, matrix(1)) + Sum(width, count, matrix(2)))
+    end MatrixSum
+
+    initially imports (TestCell, Make, Relay, Sum, Forward, Check, MatrixSum, var IO) begin
+        var input: SignedInt
+        IO.Read(input)
+        begin
+            const count := input
+            var nativeWidth: SignedInt := 2
+            const width := nativeWidth
+            type TestLive = TestCell(width)
+            type TestFixed = TestCell(2)
+            var live: array 1 .. count of TestLive
+            var fixed: array 1 .. count of TestFixed
+            var matrix: array 1 .. 2 of array 1 .. count of TestLive
+            const made := Make(width, count)
+            const original := Sum(width, count, made)
+            if count <= 0 then
+                assert (made.size = 0 and live.size = 0)
+            end if
+            Check(width, count, fixed)
+            Forward(width, count, fixed)
+            Forward(width, count, live)
+            matrix(1) := live
+            matrix(2) := live
+            begin
+                const saved := live
+                const roundtrip := Relay(width, count, fixed)
+                function Observe returns r: SignedInt =
+                    imports (saved, width, count, Sum) begin
+                    return (Sum(width, count, saved))
+                end Observe
+                assert (MatrixSum(width, count, matrix) = 2 * Observe)
+                assert (Sum(width, count, fixed) = Observe)
+                assert (Sum(width, count, roundtrip) = Observe)
+                if count > 0 then
+                    live(1).Write(0)
+                    assert (Sum(width, count, live) = Observe - 80)
+                end if
+                IO.WriteLn(original + Sum(width, count, fixed) + Observe)
+            end
+        end
+    end start
+end Main

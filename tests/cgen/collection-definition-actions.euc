@@ -1,0 +1,16 @@
+type Main = module imports (var IO, var systemZone)
+initially imports (var IO, var systemZone) begin
+  type TestDomain(k: Integer) = pre (k > 0) 0 .. 9
+  type TestBase(extent: Integer) = array 0 .. extent of SignedInt
+  type TestAlias(n, k: Integer) = TestBase(TestDomain(k).Ord(n))
+  type TestDirect(n, k: Integer) = array 0 .. TestDomain(k).Ord(n) of SignedInt
+  procedure Allocate(var objects: checkable collection of TestDirect(unknown, unknown),
+                     var pointer: ^objects, n, k: Integer) =
+    imports (var systemZone) begin objects.New(pointer, n, k) for i in pointer^.IndexType loop pointer^(i) := 42 end loop end Allocate
+  var cells: checkable collection of TestAlias(unknown, unknown)
+  var pointer: ^cells := cells.nil
+  Allocate(cells, pointer, 2, 1)
+  begin const saved := pointer^ cells.Free(pointer)
+    IO.WriteLn(saved(2), ' ', saved.n, ' ', saved.k)
+  end
+end start end Main

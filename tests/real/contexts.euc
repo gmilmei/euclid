@@ -1,0 +1,20 @@
+type Main = module imports (RealMath, var IO, var systemZone)
+initially imports (RealMath, var IO, var systemZone) begin
+  type Box(seed: Real) = record var amount: Real := seed end Box
+  var input: Real := 1.25
+  const frozen := input
+  type FrozenBox = Box(frozen)
+  var saved: FrozenBox
+  var cells: counted collection of Real
+  var link: ^cells
+  input := 9.5
+  assert (saved.amount = 1.25)
+  cells.New(link)
+  link^ := saved.amount
+  begin
+  bind var boundValue to link^
+  boundValue := boundValue + 0.75
+  assert (boundValue = 2.0)
+  IO.WriteLn(boundValue)
+  end
+end start end Main

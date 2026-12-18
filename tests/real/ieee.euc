@@ -1,0 +1,18 @@
+type Main = module imports (RealMath)
+initially imports (RealMath) begin
+  type Sample = record var value: Real end Sample
+  var left: Sample
+  var right: Sample
+  var value: Real := RealMath.NaN
+  assert (not (value = value) and value not = value)
+  assert (not (value < value) and not (value <= value))
+  assert (not (value > value) and not (value >= value))
+  assert (RealMath.IsNaN(0.0 / 0.0))
+  assert (RealMath.IsInfinite(1.0 / 0.0))
+  left.value := 0.0
+  right.value := -0.0
+  assert (left = right)
+  left.value := value
+  right.value := value
+  assert (left not = right)
+end start end Main

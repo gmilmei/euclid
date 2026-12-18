@@ -1,0 +1,7 @@
+type Main = module
+type Vector(n: Integer) = array 1 .. 2 of SignedInt
+initially imports (Vector) begin
+var a: Vector(true)
+end start
+
+end Main

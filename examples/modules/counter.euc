@@ -1,0 +1,18 @@
+{ Two variables of this type have independent state. Only methods are exported. }
+type Counter = module
+    exports (Add, Read)
+
+    var total: SignedInt := 0
+
+    procedure Add(amount: SignedInt) =
+        imports (var total)
+    begin
+        total := total + amount
+    end Add
+
+    function Read returns result: SignedInt =
+        imports (total)
+    begin
+        return (total)
+    end Read
+end Counter

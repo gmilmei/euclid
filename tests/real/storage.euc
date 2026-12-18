@@ -1,0 +1,21 @@
+type Main = module imports (var IO)
+initially imports (var IO)
+begin
+  type Item = record var amount: Real := 1.25 end Item
+  type Grid = array 1 .. 3 of Real
+  var entry: Item
+  var entries: array 1 .. 2 of Item
+  var values: Grid
+  function Twice(value: Real) returns result: Real = begin return (value * 2.0) end Twice
+  procedure Change(var value: Real) = begin value := value + 0.5 end Change
+  var copy: Item
+  values(1) := Twice(entry.amount)
+  Change(values(1))
+  entries(1).amount := values(1)
+  copy := entries(1)
+  assert (copy.amount = 3.0 and entry.amount = 1.25)
+  values(2) := -0.0
+  values(3) := 1e-320
+  IO.WriteLn(copy.amount, ' ', values(3))
+end start
+end Main

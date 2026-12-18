@@ -1,0 +1,7 @@
+type Main = machine dependent module imports (var systemZone)
+
+initially imports (var systemZone) begin
+checked type TestR = machine dependent record var value(at 0 bits 1 .. 6): 0 .. 63 := 42 end TestR var cells: counted collection of TestR type TestLink = ^cells var p: TestLink := cells.nil type TestHolder = machine dependent module imports (var p, var cells) exports (var alias) bind var alias to p^.value end TestHolder cells.New(p) begin var h: TestHolder p := cells.nil assert (h.alias = 42) h.alias := 43 assert (h.alias = 43) end
+end start
+
+end Main

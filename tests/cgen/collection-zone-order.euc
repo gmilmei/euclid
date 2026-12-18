@@ -1,0 +1,42 @@
+{ Final trace: owner (0), object (1), zone deallocation (2), zone (3). }
+type TestZone = machine dependent module imports (var systemZone, var IO)
+exports (Block with (var theStorage, var reserve),
+         var storageBlocks, Allocate, Deallocate, var allocations, var releases)
+type Block = record
+  var theStorage: StorageUnit
+  var reserve: array 1 .. 127 of StorageUnit
+end Block
+var storageBlocks: collection of Block
+var allocations, releases: UnsignedInt := 0
+procedure Allocate(size, alignment: UnsignedInt, var pointer: ^storageBlocks) =
+imports (var storageBlocks, var allocations, var systemZone)
+begin
+  assert (size <= 128 and alignment <= 8)
+  storageBlocks.New(pointer)
+  allocations := allocations + 1
+end Allocate
+procedure Deallocate(pointer: ^storageBlocks, size: UnsignedInt) =
+imports (var storageBlocks, var releases, var systemZone, var IO)
+begin
+  not checked
+  assert (size <= 128)
+  var released: ^storageBlocks := pointer
+  storageBlocks.Free(released)
+  IO.WriteLn(2) releases := releases + 1
+end Deallocate
+finally imports (allocations, releases, var IO) begin assert (allocations = releases) IO.WriteLn(3) end finish end TestZone
+type TestOwner = module imports (var systemZone, var IO, TestZone)
+var zone: TestZone
+type TestCell = module imports (var IO)
+finally imports (var IO) begin IO.WriteLn(1) end finish
+end TestCell
+var cells: counted collection of TestCell in zone
+var p: ^cells := cells.nil
+initially imports (var cells, var p, var zone, var systemZone) begin
+cells.New(p)
+end start
+finally imports (var IO) begin IO.WriteLn(0) end finish
+end TestOwner
+type Main = module imports (TestOwner)
+initially imports (TestOwner) begin var owner: TestOwner end start
+end Main

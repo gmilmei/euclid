@@ -1,0 +1,38 @@
+type Main = module imports (var systemZone) type TestData = array 1 .. 2 of SignedInt
+type TestBox(value: TestData) = module imports (TestData) exports (:=, Read, Set)
+  var number: SignedInt := value(2)
+  function Read returns r: SignedInt = imports (number)
+  begin return (number) end Read
+  procedure Set(n: SignedInt) = imports (var number)
+  begin number := n end Set
+end TestBox
+
+type TestLibrary(owner: TestData) = module imports (TestBox, TestData) exports (TestKind with (:=, Read, Set))
+  function TestCopy(value: TestData) returns r: TestData = imports (TestData)
+  begin return (value) end TestCopy
+  const saved := TestCopy(owner)
+  type TestKind = TestBox(saved)
+end TestLibrary
+
+type Envelope(owner: TestData) = module imports (TestLibrary)
+  exports (TestKind with (:=, Read, Set))
+  type TestKind = TestLibrary(owner).TestKind
+end Envelope
+
+type TestSelected(owner: TestData) = Envelope(owner).TestKind
+
+
+initially imports (TestLibrary, TestSelected, TestData, var systemZone)
+begin
+  var input: SignedInt := 21
+  const seed: TestData := (21, 42)
+  const otherSeed: TestData := (21, 42)
+  var sources: counted collection of TestSelected(unknown)
+  var p: ^sources := sources.nil
+  sources.New(p, seed)
+  assert (p^.Read = 42)
+  p^.Set(42)
+  assert (p^.Read = 42)
+  p := sources.nil
+end start
+end Main

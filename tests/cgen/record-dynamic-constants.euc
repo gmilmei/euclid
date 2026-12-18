@@ -1,0 +1,53 @@
+type Main = module
+    imports (var IO)
+    type TestRow(n: Integer) = record
+        const tag := n
+        var value: SignedInt := tag * 2
+    end TestRow
+    function rows(count: Integer, seed: Integer)
+        returns result: array 1 .. count of TestRow(seed) =
+        begin
+        end rows
+    function wrap(count: Integer, seed: Integer,
+                  data: array 1 .. count of TestRow(seed))
+        returns result: record
+            const tag := seed
+            const values := data
+            var marker: SignedInt := tag
+        end record =
+        begin
+        end wrap
+    function calculate(seed: Integer) returns result: SignedInt =
+        imports (TestRow, rows, wrap)
+        begin
+            type TestRows = array 1 .. 2 of TestRow(seed)
+            var data: TestRows := rows(2, seed)
+            const first := wrap(2, seed, data)
+            data(1).value := 7
+            begin
+                const second := wrap(2, seed, data)
+                const saved := first
+                function measure returns measureResult: SignedInt =
+                    imports (saved)
+                    begin
+                        var total: SignedInt := saved.marker
+                        for i in saved.values.IndexType loop
+                            assert (saved.values(i).n = saved.tag)
+                            total := total + saved.values(i).value +
+                                     saved.values(i).tag
+                        end loop
+                        return (total + saved.values.IndexType.last)
+                    end measure
+                assert (saved.values(1).value = seed * 2)
+                assert (second.values(1).value = 7)
+                return (measure + second.values(1).value)
+            end
+        end calculate
+    initially
+        imports (var IO, calculate)
+        begin
+            var input: SignedInt
+            IO.Read(input)
+            IO.WriteLn(calculate(input))
+        end start
+end Main

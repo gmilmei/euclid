@@ -1,0 +1,7 @@
+type TestOuter = module exports (TestInner with (Read), Read, Add) var value: SignedInt := 0 type TestInner = module imports (value) exports (Read) function Read returns n: SignedInt = imports (value) begin return (value) end Read end TestInner var child: TestInner procedure Add(n: Integer) = imports (var value) begin value := value + n end Add function Read returns n: SignedInt = imports (child) begin return (child.Read) end Read end TestOuter type Main = module imports (TestOuter)
+function Run(n: Integer) returns result: SignedInt = imports (TestOuter) begin var owner: TestOuter type TestBound = owner.TestInner type TestCarrier = module imports (TestBound) exports (TestSelected with (Read)) type TestSelected = TestBound end TestCarrier function Read returns readResult: SignedInt = imports (TestCarrier) begin var child: TestCarrier.TestSelected return (child.Read) end Read owner.Add(n) return (Read) end Run
+initially imports (Run) begin
+assert (Run(42) = 42)
+end start
+
+end Main

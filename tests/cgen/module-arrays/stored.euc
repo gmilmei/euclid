@@ -1,0 +1,77 @@
+type TestCell(width: Integer) = module
+    exports (:=, =, Read, Size, Write)
+    var data: array 1 .. width of SignedInt
+    function Size returns r: SignedInt = imports (width) begin
+        return (width)
+    end Size
+    function Read returns r: SignedInt = imports (data, width) begin
+        r := 0
+        for i in 1 .. width loop r := r + data(i) end loop
+    end Read
+    procedure Write(value: Integer) = imports (var data, width) begin
+        for i in 1 .. width loop data(i) := value + i end loop
+    end Write
+    initially imports (var data, width) begin
+        for i in 1 .. width loop data(i) := i end loop
+    end start
+end TestCell
+
+type TestFactory = module
+    imports (TestCell)
+    exports (Build)
+    function Build(width: Integer, count: Integer)
+        returns r: array 1 .. count of TestCell(width) = begin
+        for i in 1 .. count loop r(i).Write(40) end loop
+    end Build
+end TestFactory
+
+type Store(width: Integer, count: Integer) = module
+    imports (TestCell, TestFactory)
+    exports (:=, Read, saved, TestItem with (:=, =, Read, Size, Write))
+    type TestItem = TestCell(width)
+    const saved: array 1 .. count of TestItem := TestFactory.Build(width, count)
+    function Read returns r: SignedInt = imports (saved, count) begin
+        r := 0
+        for i in 1 .. count loop r := r + saved(i).Read + saved(i).Size end loop
+    end Read
+    invariant (count <= 0 or saved(1).Size = width)
+end Store
+
+type Main = module
+    imports (TestCell, Store, var IO)
+    function Make(width: Integer, count: Integer) returns r: Store(width, count) =
+        begin end Make
+    function Inspect(width: Integer, count: Integer,
+                     cells: array 1 .. count of TestCell(width))
+        returns r: SignedInt = begin
+        r := 0
+        for i in 1 .. count loop r := r + cells(i).Read + cells(i).Size end loop
+    end Inspect
+    initially imports (Store, Make, Inspect, var IO) begin
+        var input: SignedInt
+        IO.Read(input)
+        begin
+            const count := input
+            const saved := Make(2, count)
+            const other := Make(3, count)
+            var first, second: Store(2, count)
+            first := saved
+            second := first
+            assert (saved.Read = first.Read and first.Read = second.Read)
+            begin
+                function Observe returns r: SignedInt = imports (saved) begin
+                    return (saved.Read)
+                end Observe
+                assert (Observe = Inspect(2, count, saved.saved))
+                if count > 0 then
+                    assert (saved.saved(1).Size = 2 and other.saved(1).Size = 3)
+                end if
+                for i in 1 .. 3 loop
+                    const repeated := Make(2, count)
+                    assert (repeated.Read = Observe)
+                end loop
+                IO.WriteLn(Observe + other.Read)
+            end
+        end
+    end start
+end Main

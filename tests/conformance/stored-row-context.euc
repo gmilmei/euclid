@@ -1,0 +1,15 @@
+type Holder(length: Integer) = module
+  exports (Row with (:=, IndexType, ComponentType))
+  var matrix: array 1 .. 2 of array 1 .. length of SignedInt
+  type Row = matrix.ComponentType
+end Holder
+
+type Main = module imports (Holder)
+initially imports (Holder) begin
+  var width: SignedInt := 3
+  const extent := width
+  var owner: Holder(extent)
+  var values: owner.Row
+  values(3) := 42
+  assert (values(3) = 42)
+end start end Main

@@ -1,0 +1,58 @@
+type Store(n: Integer) = machine dependent module
+    exports (:=, Keep, TestSeed, Read, TestSource with (:=), TestTarget with (:=))
+
+    function Token(value: Integer) returns r: SignedInt = begin
+        return (value + 1)
+    end Token
+
+    type TestV(m: Integer) = array 1 .. 2 of SignedInt
+    type TestBox(width: Integer) = record
+        var data: TestV(width)
+    end TestBox
+    type TestAlias(k: Integer) = TestBox(k + 1)
+    type TestSource = TestBox(1)
+    type TestTarget = TestAlias(Token(n))
+    converter Keep(TestSource) returns TestTarget
+
+    function TestSeed returns r: TestSource = begin
+        r.data(1) := 21
+        r.data(2) := 42
+    end TestSeed
+
+    function Read(value: TestTarget) returns r: SignedInt = begin
+        assert (value.data(1) = 21 and value.data(2) = 42)
+        return (value.k + value.width + value.data.m + value.data(2))
+    end Read
+end Store
+
+type Main = module
+    imports (Store, var IO)
+
+    function Build(n: Integer) returns r: Store(n) = begin
+    end Build
+
+    initially imports (Store, Build, var IO) begin
+        var input: SignedInt
+        IO.Read(input)
+        begin
+            const saved := Build(input)
+            const other := Build(5)
+            var copy: saved.ItsType
+            copy := saved
+            begin
+                const converted := copy.Keep(copy.TestSeed)
+                const alias := converted
+                const second := other.Keep(other.TestSeed)
+
+                function Inspect returns r: SignedInt =
+                    imports (copy, alias) begin
+                    return (copy.Read(alias))
+                end Inspect
+
+                assert (Inspect = input * 3 + 47)
+                assert (other.Read(second) = 62)
+                IO.WriteLn(Inspect)
+            end
+        end
+    end start
+end Main

@@ -1,0 +1,16 @@
+type Main = module
+    procedure initialize(var value: SignedInt) =
+        begin value := 42 end initialize
+    procedure n(var value: SignedInt) =
+        begin value := value + 1 end n
+    procedure check(readonly value: SignedInt) =
+        begin assert (value = 43) end check
+    initially
+        imports (initialize, n, check)
+        begin
+            var value: SignedInt
+            initialize(value)
+            n(value)
+            check(value)
+        end start
+end Main

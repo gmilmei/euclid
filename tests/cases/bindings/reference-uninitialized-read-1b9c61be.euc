@@ -1,0 +1,7 @@
+type Main = module
+procedure bump(var n: SignedInt) = begin n := n + 1 end bump
+initially imports (bump) begin
+var x: SignedInt bump(x)
+end start
+
+end Main

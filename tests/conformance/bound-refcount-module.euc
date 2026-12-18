@@ -1,0 +1,28 @@
+type Main = module imports (var systemZone)
+initially imports (var systemZone) begin
+ var cells: counted collection of SignedInt
+ type Link = ^cells
+ var pointer: Link := cells.nil
+ const empty := cells.nil
+ type Holder(seed: Link) = module imports (var cells) exports (var alias)
+  bind var alias to seed^
+ end Holder
+ cells.New(pointer)
+ begin
+  const seed := pointer
+  var holderValue: Holder(seed)
+  pointer := empty
+  assert (holderValue.alias.refCount > 0)
+  begin
+   const before := holderValue.alias.refCount
+   begin
+    bind var chain to holderValue.alias
+    assert (chain.refCount = before + 1)
+   end
+   assert (holderValue.alias.refCount = before)
+  end
+  begin type Saved = holderValue.ItsType
+  var restored: Saved
+  assert (restored.alias.refCount = holderValue.alias.refCount) end
+ end
+end start end Main

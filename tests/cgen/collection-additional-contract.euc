@@ -1,0 +1,31 @@
+type Main = module imports (var IO, var systemZone)
+initially imports (var IO, var systemZone) begin
+  procedure Run(limit, requested: Integer) =
+    imports (var IO, var systemZone) begin
+    type TestLimit = record var maximum: SignedInt end TestLimit
+    var input: TestLimit
+    input.maximum := limit
+    begin
+      const savedLimit := input
+      type TestBase(extent: Integer) = pre (extent <= savedLimit.maximum)
+        array 1 .. extent of SignedInt
+      type TestAlias(n: Integer) = TestBase(n + 1)
+      type TestDirect(n: Integer) = array 1 .. n + 1 of SignedInt
+      procedure Allocate(var objects: checkable collection of TestDirect(unknown),
+                         var pointer: ^objects, n: Integer) =
+        imports (var systemZone) begin
+        objects.New(pointer, n)
+        for item in 1 .. n + 1 loop pointer^(item) := 0 end loop
+        pointer^(3) := 42
+      end Allocate
+      var cells: checkable collection of TestAlias(unknown)
+      var pointer: ^cells := cells.nil
+      input.maximum := 0
+      Allocate(cells, pointer, requested)
+      begin const saved := pointer^ cells.Free(pointer)
+        IO.WriteLn(saved(3), ' ', saved.n)
+      end
+    end
+  end Run
+  Run(9, 2) Run(8, 2)
+end start end Main

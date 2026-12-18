@@ -1,0 +1,80 @@
+type Main = module
+    imports (var IO)
+    type TestKind = (point, row, empty)
+    type TestItem(kind: TestKind, count, seed: Integer) = record
+        const width := count
+        const origin := seed
+        var serial: SignedInt := origin
+        case kind default row of
+            point => var value: SignedInt := origin + 21 end point
+            row => var data: array 1 .. count of SignedInt end row
+            empty => var glyph: Char := $Ω end empty
+        end case
+    end TestItem
+    function create(count, seed: Integer)
+        returns result: TestItem(any, count, seed) =
+        imports (TestItem, row)
+        begin
+            var value: TestItem(row, count, seed)
+            for i in value.data.IndexType loop
+                value.data(i) := seed + i
+            end loop
+            result := value
+        end create
+    procedure change(var value: TestItem(any, parameter, parameter)) =
+        imports (point, row, empty)
+        begin
+            case var item bound to value of
+                point => item.value := item.value + 7 end point
+                row => item.data(1) := item.data(1) + 7 end row
+                empty => item.glyph := $Z end empty
+            end case
+        end change
+    function total(count, seed: Integer,
+                   values: array 1 .. 3 of TestItem(any, count, seed))
+        returns result: SignedInt =
+        imports (point, row, empty)
+        begin
+            result := 0
+            for i in values.IndexType loop
+                case item := values(i) of
+                    point => result := result + item.value end point
+                    row =>
+                        function measure returns measureResult: SignedInt =
+                            imports (item)
+                            begin
+                                measureResult := 0
+                                for j in item.data.IndexType loop
+                                    measureResult := measureResult + item.data(j)
+                                end loop
+                            end measure
+                        result := result + measure
+                    end row
+                    empty => result := result + 7 end empty
+                end case
+            end loop
+        end total
+    function calculate(count, seed: Integer) returns result: SignedInt =
+        imports (TestItem, point, empty, create, change, total)
+        begin
+            var values: array 1 .. 3 of TestItem(any, count, seed)
+            var first: TestItem(point, count, seed)
+            var last: TestItem(empty, count, seed)
+            values(1) := create(count, seed)
+            values(2) := first
+            values(3) := last
+            begin
+                const saved := values
+                change(values(1))
+                result := total(count, seed, values) +
+                          total(count, seed, saved)
+            end
+        end calculate
+    initially
+        imports (var IO, calculate)
+        begin
+            var seed: SignedInt
+            IO.Read(seed)
+            IO.WriteLn(calculate(2, seed))
+        end start
+end Main

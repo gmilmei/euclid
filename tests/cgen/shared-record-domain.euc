@@ -1,0 +1,32 @@
+type Generic(n: Integer) = module
+    exports (:=, TestRow with (marker, var value), var first, var second)
+    type TestRow(k: Integer) = record
+        const marker := k
+        var value: SignedInt := k
+    end TestRow
+    var left: array 1 .. 2 of TestRow(n)
+    var right: array 1 .. 2 of TestRow(n + 1)
+    bind var first to left
+    bind var second to right
+end Generic
+
+type Main = machine dependent module imports (Generic)
+    procedure Run(n: Integer) = imports (Generic) begin
+        type TestBox = Generic(n)
+        type Wire = array 1 .. 8 of UnsignedInt
+        converter Encode(TestBox) returns Wire
+        converter Decode(Wire) returns TestBox
+        var source: TestBox
+        const raw := Encode(source)
+        const copy := Decode(raw)
+        const saved := copy
+        assert (copy.first(1).marker = n and copy.second(1).marker = n + 1)
+        assert (saved.first(2).value = n and saved.second(2).value = n + 1)
+        assert (raw(1) = n and raw(3) = n + 1 and raw(8) = 16)
+        assert (Encode(copy) = raw and Encode(saved) = raw)
+    end Run
+initially imports (Run) begin
+    Run(2)
+    Run(3)
+end start
+end Main

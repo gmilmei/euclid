@@ -1,0 +1,31 @@
+type Main = module
+    imports (var IO)
+    type TestChoice(tag: Boolean) = record
+        case tag of
+            true => var number: SignedInt := 21 end true
+            false => var letter: Char := $Q end false
+        end case
+    end TestChoice
+
+    function Inspect(value: TestChoice(parameter)) returns result: SignedInt = begin
+        case item := value of
+            true => return (item.number) end true
+            false => return (Char.Ord(item.letter)) end false
+        end case
+    end Inspect
+
+    procedure Change(var value: TestChoice(parameter)) = begin
+        case var item bound to value of
+            true => item.number := 42 end true
+            false => item.letter := $Z end false
+        end case
+    end Change
+
+    initially imports (TestChoice, Inspect, Change, var IO) begin
+        var first: TestChoice(true)
+        var second: TestChoice(false)
+        Change(first)
+        Change(second)
+        IO.WriteLn(Inspect(first), ' ', Inspect(second))
+    end start
+end Main

@@ -1,0 +1,41 @@
+type TestCell(seed: Integer) = module
+    exports (:=, =, Read, Write, TestSeed)
+    var data: array 1 .. 2 of SignedInt
+    function TestSeed returns r: SignedInt = imports (seed) begin
+        return (seed)
+    end TestSeed
+    function Read returns r: SignedInt = imports (data) begin
+        return (data(1) + data(2))
+    end Read
+    procedure Write(value: Integer) = imports (var data) begin
+        data(1) := value
+    end Write
+    initially imports (seed, var data) begin
+        data(1) := seed
+        data(2) := seed + 1
+    end start
+    invariant (data(1) >= 0 and data(2) > 0)
+end TestCell
+
+type TestHolder(seed: Integer) = module
+    imports (TestCell)
+    exports (:=, var cells, TestItem with (:=, =, Read, Write, TestSeed))
+    type TestItem = TestCell(seed)
+    var cells: array 1 .. 2 of TestItem
+    invariant (cells(1).Read >= 15)
+end TestHolder
+
+type Main = module
+    imports (TestHolder, var IO)
+    initially imports (TestHolder, var IO) begin
+        var input: SignedInt := 7
+        const seed := input
+        var holder, copy: TestHolder(seed)
+        assert (holder.cells(1).TestSeed = seed and copy.cells(2).TestSeed = seed)
+        holder.cells(1).Write(42)
+        copy := holder
+        copy.cells(1).Write(21)
+        assert (holder.cells(1).Read = 50 and copy.cells(1).Read = 29)
+        IO.WriteLn(holder.cells(1).Read)
+    end start
+end Main

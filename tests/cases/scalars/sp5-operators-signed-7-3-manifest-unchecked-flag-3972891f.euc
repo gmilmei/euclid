@@ -1,0 +1,4 @@
+type Main = module imports (var IO) initially imports (var IO) begin
+const left: SignedInt := 7 const right: SignedInt := 3
+const answer := left + right IO.WriteLn(answer)
+end start end Main

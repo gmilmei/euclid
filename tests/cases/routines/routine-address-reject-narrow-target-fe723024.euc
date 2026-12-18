@@ -1,0 +1,7 @@
+type Main = machine dependent module
+converter Narrow(procedure) returns Char
+initially begin
+
+end start
+
+end Main

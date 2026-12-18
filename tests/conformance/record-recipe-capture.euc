@@ -1,0 +1,24 @@
+type Main = module
+  type TestRow(limit: Integer) = record
+    var data: array 1 .. limit of SignedInt
+  end TestRow
+  function Measure(limit: Integer, value: TestRow(limit))
+    returns result: SignedInt = begin
+    function Sum returns total: SignedInt = imports (value) begin
+      var answer: SignedInt := 0
+      assert (value.limit >= 0)
+      for index in value.data.IndexType loop
+        answer := answer + value.data(index)
+      end loop
+      return (answer + value.limit)
+    end Sum
+    return (Sum)
+  end Measure
+initially imports (TestRow, Measure) begin
+  var requested: SignedInt := 2
+  const limit := requested
+  var sample: TestRow(limit)
+  for index in 1 .. limit loop sample.data(index) := 21 end loop
+  assert (Measure(limit, sample) = limit * 22)
+end start
+end Main

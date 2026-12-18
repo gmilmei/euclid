@@ -1,0 +1,28 @@
+type TestBox(value: Integer) = module exports (:=, Read, Set)
+  var number: SignedInt := value
+  function Read returns r: SignedInt = imports (number)
+  begin return (number) end Read
+  procedure Set(n: SignedInt) = imports (var number)
+  begin number := n end Set
+end TestBox
+
+type TestLibrary(owner: Integer) = module imports (TestBox) exports (TestKind with (:=, Read, Set))
+  type TestKind = TestBox(owner)
+end TestLibrary
+
+type TestSelected(owner: Integer) = TestLibrary(owner + 7).TestKind
+
+type Main = machine dependent module imports (TestLibrary, TestSelected, var IO, var systemZone)
+initially imports (TestLibrary, TestSelected, var IO, var systemZone)
+begin
+  var input: SignedInt := 21
+  const seed := input
+  const otherSeed := input
+  var sources: counted collection of TestSelected(unknown)
+  var targets: counted collection of TestLibrary(otherSeed).TestKind
+  type SourceRef = ^sources
+  type TargetRef = ^targets
+  var p: SourceRef := sources.nil
+  sources.New(p, seed) IO.WriteLn(p^.Read)
+end start
+end Main

@@ -1,0 +1,7 @@
+type Main = module
+
+initially begin
+const a: array 1 .. 2 of SignedInt := (21, 42) const n := a(0)
+end start
+
+end Main

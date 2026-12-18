@@ -1,0 +1,27 @@
+type Main = module
+    imports (var IO)
+    initially imports (var IO) begin
+        var source: SignedInt := 21
+        type Box = module
+            imports (source)
+            exports (Read)
+            var snapshot: SignedInt
+            function Read returns result: SignedInt = imports (snapshot) begin
+                return (snapshot)
+            end Read
+            initially imports (source, var snapshot) begin
+                snapshot := source
+            end start
+        end Box
+        source := 42
+        begin
+            var first: Box
+            source := 63
+            begin
+                var second: Box
+                source := 99
+                IO.WriteLn(first.Read, ' ', second.Read)
+            end
+        end
+    end start
+end Main

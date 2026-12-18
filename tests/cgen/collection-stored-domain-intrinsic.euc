@@ -1,0 +1,23 @@
+type Main = module imports (var IO, var systemZone)
+initially imports (var IO, var systemZone) begin
+  procedure Run(count: Integer) = imports (var IO, var systemZone) begin
+    type TestRange = 0 .. count
+    type TestBase(extent: Integer) = array 1 .. extent of SignedInt
+    type TestAlias(n: Integer) = TestBase(TestRange.Succ(n))
+    type TestDirect(n: Integer) = array 1 .. TestRange.Succ(n) of SignedInt
+    procedure Allocate(var objects: checkable collection of TestDirect(unknown),
+                       var pointer: ^objects, requested: Integer) =
+      imports (var systemZone) begin
+      objects.New(pointer, requested)
+      for item in 1 .. 3 loop pointer^(item) := 0 end loop
+      pointer^(3) := 42
+    end Allocate
+    var cells: checkable collection of TestAlias(unknown)
+    var pointer: ^cells := cells.nil
+    Allocate(cells, pointer, 2)
+    begin const saved := pointer^ cells.Free(pointer)
+      IO.WriteLn(saved(3), ' ', saved.n, ' ', saved.extent)
+    end
+  end Run
+  Run(3) Run(9) Run(3)
+end start end Main

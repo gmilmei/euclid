@@ -1,0 +1,23 @@
+type Main = module imports (var systemZone)
+  var cells: counted collection of SignedInt
+  pervasive type TestLink = ^cells
+  pervasive type TestData(width: SignedInt, link: TestLink) = module exports (:=, var value, extent, ExtentValue, LinkValue)
+    function LinkValue returns result: TestLink = imports (link) begin return (link) end LinkValue
+    const extent := width var value: TestLink
+    function ExtentValue returns result: SignedInt = imports (extent) begin return (extent) end ExtentValue
+  end TestData
+  pervasive function Box(seed: TestLink, width: SignedInt) returns result: TestData(width, seed) =
+  begin result.value := seed end Box
+  pervasive function Forward(input: TestData(parameter, parameter)) returns result: input.ItsType = begin return (input) end Forward
+initially imports (var cells, TestLink, Forward, Box, var systemZone)
+begin
+  var pointer: TestLink := cells.nil
+  cells.New(pointer)
+  pointer^ := 42
+  begin
+    const child := Forward(Box(pointer, 17))
+    assert (child.value^ = 42 and child.extent = 17)
+  end
+  assert (pointer^.refCount = 1)
+end start
+end Main

@@ -1,0 +1,59 @@
+{ Copies preserve bound array elements; actions expose exact lifetimes. }
+type Store(n: Integer) = module
+  exports (:=, Read, Change)
+  function Initialize returns result: array 1 .. n of SignedInt = begin
+    for item in result.IndexType loop result(item) := item end loop
+  end Initialize
+  var data: array 1 .. n of SignedInt := Initialize
+  var index: SignedInt := 1
+  bind var chosen to data(index)
+  procedure Change(value: SignedInt) = imports (var chosen, var index) begin
+    index := 2
+    chosen := value
+  end Change
+  function Read returns result: SignedInt = imports (chosen) begin
+    return (chosen)
+  end Read
+  invariant (chosen > 0)
+end Store
+
+type Main = module imports (Store, var IO)
+  var serial: SignedInt := 0
+  type Watch(n: Integer) = module imports (var serial, var IO)
+    var number: SignedInt
+    initially imports (var serial, var number, var IO) begin
+      serial := serial + 1
+      number := serial
+      IO.WriteLn('enter ', number)
+    end start
+    finally imports (n, number, var IO) begin
+      IO.WriteLn('leave ', number)
+    end finish
+  end Watch
+
+  function Build(n: Integer) returns result: Store(n) = begin
+  end Build
+  procedure Run(n: Integer) = imports (Build, Watch, var IO) begin
+    begin
+      var guards: array 1 .. 2 of Watch(n)
+      const saved := Build(n)
+      var copy: saved.ItsType
+      copy := saved
+      copy.Change(42)
+      begin
+        const snapshot := copy
+        function Observe returns result: SignedInt = imports (snapshot) begin
+          return (snapshot.Read)
+        end Observe
+        copy.Change(63)
+        IO.WriteLn(saved.Read, ' ', Observe, ' ', copy.Read)
+        return
+      end
+    end
+  end Run
+  initially imports (Run, var IO) begin
+    Run(2)
+    Run(3)
+    IO.WriteLn('done')
+  end start
+end Main

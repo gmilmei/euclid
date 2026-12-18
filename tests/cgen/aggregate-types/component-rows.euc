@@ -1,0 +1,27 @@
+type TestCell(seed: Integer) = module exports (:=, Read, var value)
+  var value: SignedInt := seed
+  function Read returns r: SignedInt = imports (value)
+  begin return (value) end Read
+end TestCell
+
+type Main = module imports (TestCell, var IO)
+initially imports (TestCell, var IO)
+begin
+  function Build(seed, rows, cols: Integer)
+    returns r: array 1 .. rows of array 1 .. cols of TestCell(seed) =
+  begin
+    for i in r.IndexType loop
+      for j in r(i).IndexType loop r(i)(j).value := seed + 100 end loop
+    end loop
+  end Build
+  const saved := Build(42, 2, 3)
+  const empty := Build(27, 0, 3)
+  type TestRow = saved.ComponentType
+  type EmptyRow = empty.ComponentType
+  var row: TestRow
+  var other: EmptyRow
+  assert (row.IndexType.last = 3 and row(2).Read = 42)
+  assert (saved(1)(2).Read = 142 and other(2).Read = 27)
+  IO.WriteLn(row(3).Read)
+end start
+end Main

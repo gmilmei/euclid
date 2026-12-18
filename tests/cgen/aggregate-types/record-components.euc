@@ -1,0 +1,27 @@
+type Main = module imports (var IO)
+initially imports (var IO)
+begin
+  function Build(seed, count, width: Integer)
+    returns r: array 1 .. count of record
+      const tag := seed
+      var value: SignedInt := seed
+      var values: array 1 .. width of SignedInt
+    end record =
+  begin
+    for i in r.IndexType loop
+      r(i).value := 300
+      for j in r(i).values.IndexType loop r(i).values(j) := 200 end loop
+    end loop
+  end Build
+  const saved := Build(42, 0, 3)
+  const other := Build(27, 2, 5)
+  type TestItem = saved.ComponentType
+  var item: TestItem
+  var another: other.ComponentType
+  assert (item.tag = 42 and item.value = 42)
+  assert (another.tag = 27 and another.value = 27 and other(1).value = 300)
+  item.values(3) := item.value
+  another.values(5) := another.value
+  IO.WriteLn(item.values(3) + another.values(5))
+end start
+end Main

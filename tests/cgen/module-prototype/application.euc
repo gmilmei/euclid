@@ -1,0 +1,15 @@
+include TestCounter from 'counter.euc'
+
+type Runner(n: Integer) = module
+    imports (TestCounter, var IO)
+
+    var counter: TestCounter(n)
+
+    initially imports (var counter, n, var IO) begin
+        counter.Add(n)
+        IO.WriteLn(counter.Read)
+    end start
+end Runner
+
+type Main = Runner(21)
+type Alternative = Runner(2)

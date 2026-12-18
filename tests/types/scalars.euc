@@ -1,0 +1,16 @@
+type Application = module
+    procedure run =
+        begin
+            var count: SignedInt := 0
+            var ready: Boolean := false
+            var letter: Char := $A
+            count := count + 1
+            if count > 0 then
+                ready := true
+            else
+                ready := false
+            end if
+            loop exit when ready end loop
+            assert (letter = $A)
+        end run
+end Application

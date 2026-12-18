@@ -1,0 +1,7 @@
+type Main = module
+
+initially begin
+var n: UnsignedInt := UnsignedInt.last n := n + 1
+end start
+
+end Main

@@ -1,0 +1,2 @@
+local "é.euc:7:11: error: local module type 'Box' belongs to a different declaration execution
+definition.euc:2:6: note: local module type is declared here

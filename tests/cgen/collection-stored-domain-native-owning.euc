@@ -1,0 +1,27 @@
+type Main = module imports (var IO, var systemZone) initially imports (var IO, var systemZone) begin procedure Run(boundWidth, requiredWidth: Integer) = imports (var IO, var systemZone) begin
+var owners: counted collection of SignedInt
+var owner: ^owners := owners.nil
+owners.New(owner) owner^ := 0
+begin const retained := owner
+type TestOperations(delta: Integer) = module imports (delta, retained) exports (:=, Read, var alias)
+  var value: SignedInt := 1
+  bind var alias to value
+  function Read returns result: SignedInt = imports (delta, retained) begin return (delta + retained^) end Read
+end TestOperations
+type TestBoundOperations = TestOperations(boundWidth) 
+type TestData = record var width: SignedInt := 1 var box: TestBoundOperations end TestData
+type TestWrapper = record var data: TestData end TestWrapper
+
+  var source: TestWrapper const seed := source
+  type TestBase(domainWidth: Integer, ops: TestOperations(domainWidth), n: Integer) = array 1 .. n + ops.Read of SignedInt
+  type TestAlias(wrapper: TestWrapper, n: Integer) = TestBase(requiredWidth, wrapper.data.box, n)
+  type TestDirect(wrapper: TestWrapper, n: Integer) = array 1 .. n + wrapper.data.box.Read of SignedInt
+  procedure Allocate(var objects: checkable collection of TestDirect(unknown, unknown), var p: ^objects) =
+    imports (seed, var systemZone) begin
+      objects.New(p, seed, 2)
+      begin var index: SignedInt := 1 loop if index > p^.IndexType.last then exit end if p^(index) := 0 index := index + 1 end loop p^(index - 1) := 42 end
+    end Allocate
+  var cells: checkable collection of TestAlias(unknown, unknown)
+  var p: ^cells := cells.nil source.data.box.alias := 9 begin const baseline := owner^.refCount Allocate(cells, p)
+  begin const saved := p^ cells.Free(p) IO.WriteLn(saved(saved.IndexType.last), ' ', saved.n) IO.WriteLn(saved.ops.alias) assert (owner^.refCount = baseline) end end assert (owner^.refCount = 2)
+ end end Run Run(1, 1) Run(2, 2) end start end Main

@@ -1,0 +1,13 @@
+type Main = module imports (var IO, var systemZone)
+
+initially imports (var IO, var systemZone) begin
+pervasive function Create(seed: SignedInt) returns result: module imports (seed) exports (:=, Make, TestChild with (:=, Read))
+  const number := seed
+  type TestChild = module imports (number) exports (:=, Read)
+  function Read returns result: SignedInt = imports (number) begin return (number) end Read end TestChild
+  function Make returns value: TestChild = begin end Make end module = begin end Create
+  const owner := Create(42)
+  const saved := owner.Make IO.WriteLn(saved.Read)
+end start
+
+end Main

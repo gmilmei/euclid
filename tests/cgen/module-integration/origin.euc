@@ -1,0 +1,48 @@
+type Origin(seed: Integer) = module
+    exports (:=, TestItem with (:=, =, Read, total, var alias, var pair))
+
+    type TestItem(count: Integer) = pre (count > 0) module
+        imports (seed)
+        exports (:=, =, Read, total, var alias, var pair)
+
+        const total := seed + count
+        var data: array 1 .. count of SignedInt
+        var pair: record
+            var first, last: SignedInt
+        end record
+        bind var alias to data
+
+        function Read returns result: SignedInt = imports (alias) begin
+            return (alias(1))
+        end Read
+
+        initially imports (total, var alias, var pair) begin
+            for index in alias.IndexType loop
+                alias(index) := total + index
+            end loop
+            pair.first := alias(1)
+            pair.last := alias(alias.IndexType.last)
+        end start
+    end TestItem
+end Origin
+
+type TestLibrary(seed: Integer) = module
+    imports (Origin)
+    exports (Group with (Produce))
+
+    type Group(offset: Integer) = module
+        imports (Origin, seed)
+        exports (Produce)
+
+        function Produce(count: Integer)
+            returns result: Origin(seed + offset + count) =
+            imports (seed, offset) begin
+        end Produce
+    end Group
+end TestLibrary
+
+type UnselectedOrigin = module
+    initially begin
+        assert (false)
+    end start
+end UnselectedOrigin

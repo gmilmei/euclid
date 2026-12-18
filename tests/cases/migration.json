@@ -1,0 +1,1338 @@
+{
+  "catalogue_cases": 38363,
+  "selected_cases": 210,
+  "policy": "Explicit feature families, one witness per outcome plus paired checking modes and latest regressions. This curated regression suite does not claim equivalent coverage of every legacy matrix or ABI assertion. The Python suites have been removed; their last committed version is available in Git at 7502b29.",
+  "cases": [
+    {
+      "id": "integer-subrange-7180a733",
+      "group": "scalars",
+      "original_name": "integer subrange",
+      "original_index": 10096
+    },
+    {
+      "id": "unsigned-machine-word-3f1691d0",
+      "group": "scalars",
+      "original_name": "unsigned machine word",
+      "original_index": 10084
+    },
+    {
+      "id": "unsigned-overflow-cbd2a1ca",
+      "group": "scalars",
+      "original_name": "unsigned overflow",
+      "original_index": 10103
+    },
+    {
+      "id": "scalar-range-diagnostic-unchecked-a2617c76",
+      "group": "scalars",
+      "original_name": "scalar range diagnostic unchecked",
+      "original_index": 11201
+    },
+    {
+      "id": "scalar-range-diagnostic-signed-minimum-value-1dd80cbe",
+      "group": "scalars",
+      "original_name": "scalar range diagnostic signed minimum value",
+      "original_index": 11186
+    },
+    {
+      "id": "scalar-standards-integer-functions-1d86a353",
+      "group": "scalars",
+      "original_name": "scalar standards integer functions",
+      "original_index": 11961
+    },
+    {
+      "id": "scalar-standards-integer-functions-unchecked-c8832912",
+      "group": "scalars",
+      "original_name": "scalar standards integer functions unchecked",
+      "original_index": 11962
+    },
+    {
+      "id": "scalar-standards-successor-bound-93eae8b6",
+      "group": "scalars",
+      "original_name": "scalar standards successor bound",
+      "original_index": 12021
+    },
+    {
+      "id": "scalar-standards-successor-bound-unchecked-12b922ad",
+      "group": "scalars",
+      "original_name": "scalar standards successor bound unchecked",
+      "original_index": 12022
+    },
+    {
+      "id": "scalar-standards-opaque-hidden-36d50050",
+      "group": "scalars",
+      "original_name": "scalar standards opaque hidden",
+      "original_index": 12018
+    },
+    {
+      "id": "scalar-standards-opaque-hidden-unchecked-6623fd83",
+      "group": "scalars",
+      "original_name": "scalar standards opaque hidden unchecked",
+      "original_index": 12020
+    },
+    {
+      "id": "char-subrange-a3b3b6d2",
+      "group": "scalars",
+      "original_name": "Char subrange",
+      "original_index": 10097
+    },
+    {
+      "id": "char-range-failure-c26ecf93",
+      "group": "scalars",
+      "original_name": "Char range failure",
+      "original_index": 10115
+    },
+    {
+      "id": "sp5-operators-signed-7-3-manifest-checked-flag-a9dce3d3",
+      "group": "scalars",
+      "original_name": "SP5 operators signed 7 + 3 manifest checked flag",
+      "original_index": 2324
+    },
+    {
+      "id": "sp5-operators-signed-7-3-manifest-unchecked-flag-3972891f",
+      "group": "scalars",
+      "original_name": "SP5 operators signed 7 + 3 manifest unchecked flag",
+      "original_index": 2325
+    },
+    {
+      "id": "loop-and-assignment-4fe7da38",
+      "group": "control",
+      "original_name": "loop and assignment",
+      "original_index": 10082
+    },
+    {
+      "id": "case-single-values-ed0a9fdf",
+      "group": "control",
+      "original_name": "case single values",
+      "original_index": 11381
+    },
+    {
+      "id": "case-no-match-f150631f",
+      "group": "control",
+      "original_name": "case no match",
+      "original_index": 11384
+    },
+    {
+      "id": "case-overlap-0ce99334",
+      "group": "control",
+      "original_name": "case overlap",
+      "original_index": 11390
+    },
+    {
+      "id": "for-ascending-3f372e19",
+      "group": "control",
+      "original_name": "for ascending",
+      "original_index": 11370
+    },
+    {
+      "id": "for-controlled-constant-2ab31f9e",
+      "group": "control",
+      "original_name": "for controlled constant",
+      "original_index": 11380
+    },
+    {
+      "id": "forward-completion-a95e0591",
+      "group": "control",
+      "original_name": "forward completion",
+      "original_index": 11114
+    },
+    {
+      "id": "array-declaration-initializer-once-scalar-fixed-single-local-checked-bdeede45",
+      "group": "arrays",
+      "original_name": "array declaration initializer once scalar fixed single local checked",
+      "original_index": 5316
+    },
+    {
+      "id": "array-declaration-initializer-once-scalar-fixed-single-local-unchecked-58b00344",
+      "group": "arrays",
+      "original_name": "array declaration initializer once scalar fixed single local unchecked",
+      "original_index": 5317
+    },
+    {
+      "id": "array-constant-component-bound-d421b478",
+      "group": "arrays",
+      "original_name": "array constant component bound",
+      "original_index": 10232
+    },
+    {
+      "id": "array-constant-lower-bound-error-83eb50c5",
+      "group": "arrays",
+      "original_name": "array constant lower bound error",
+      "original_index": 10303
+    },
+    {
+      "id": "sp5-routines-receiver-array-reference-checked-flag-d5bb8a20",
+      "group": "arrays",
+      "original_name": "SP5 routines receiver array reference checked flag",
+      "original_index": 3048
+    },
+    {
+      "id": "sp5-routines-receiver-array-reference-unchecked-flag-b471207e",
+      "group": "arrays",
+      "original_name": "SP5 routines receiver array reference unchecked flag",
+      "original_index": 3049
+    },
+    {
+      "id": "sp5-value-transfer-array-result-checked-flag-9fda6e33",
+      "group": "arrays",
+      "original_name": "SP5 value transfer array result checked flag",
+      "original_index": 2046
+    },
+    {
+      "id": "sp5-value-transfer-array-result-unchecked-flag-cadcbc88",
+      "group": "arrays",
+      "original_name": "SP5 value transfer array result unchecked flag",
+      "original_index": 2047
+    },
+    {
+      "id": "array-prototype-alias-chain-824bf2fb",
+      "group": "arrays",
+      "original_name": "array prototype alias chain",
+      "original_index": 10356
+    },
+    {
+      "id": "array-prototype-component-bound-failure-e1a012fa",
+      "group": "arrays",
+      "original_name": "array prototype component bound failure",
+      "original_index": 10369
+    },
+    {
+      "id": "array-prototype-unused-argument-type-b40dc6c6",
+      "group": "arrays",
+      "original_name": "array prototype unused argument type",
+      "original_index": 10357
+    },
+    {
+      "id": "array-literal-source-matrix-e76162bf",
+      "group": "arrays",
+      "original_name": "array literal source matrix",
+      "original_index": 9221
+    },
+    {
+      "id": "array-literal-source-unchecked-6212e8cc",
+      "group": "arrays",
+      "original_name": "array literal source unchecked",
+      "original_index": 9237
+    },
+    {
+      "id": "array-literal-source-singleton-count-mismatch-74d8facc",
+      "group": "arrays",
+      "original_name": "array literal source singleton count mismatch",
+      "original_index": 9224
+    },
+    {
+      "id": "array-literal-source-known-mismatch-328fee89",
+      "group": "arrays",
+      "original_name": "array literal source known mismatch",
+      "original_index": 9228
+    },
+    {
+      "id": "record-component-selected-structured-alias-integration-32ab9a4f",
+      "group": "records",
+      "original_name": "record component selected structured alias integration",
+      "original_index": 7146
+    },
+    {
+      "id": "record-component-selected-structured-alias-unchecked-400068f2",
+      "group": "records",
+      "original_name": "record component selected structured alias unchecked",
+      "original_index": 7147
+    },
+    {
+      "id": "record-component-selected-structured-alias-uninitialized-fresh-row-789b9ba1",
+      "group": "records",
+      "original_name": "record component selected structured alias uninitialized fresh row",
+      "original_index": 7204
+    },
+    {
+      "id": "record-module-scope-rejection-native-record-contexts-escaping-parameter-64e07dc7",
+      "group": "records",
+      "original_name": "record module scope rejection native record contexts escaping parameter",
+      "original_index": 5507
+    },
+    {
+      "id": "pointer-converters-variant-view-shared-tag-and-defaults-7a75ebdf",
+      "group": "records",
+      "original_name": "pointer converters variant view shared tag and defaults",
+      "original_index": 333
+    },
+    {
+      "id": "pointer-converters-variant-view-shared-tag-and-defaults-unchecked-7c5304db",
+      "group": "records",
+      "original_name": "pointer converters variant view shared tag and defaults unchecked",
+      "original_index": 334
+    },
+    {
+      "id": "pointer-converters-variant-view-different-closed-tag-ed931104",
+      "group": "records",
+      "original_name": "pointer converters variant view different closed tag",
+      "original_index": 347
+    },
+    {
+      "id": "pointer-converters-variant-view-different-closed-tag-unchecked-73cd5538",
+      "group": "records",
+      "original_name": "pointer converters variant view different closed tag unchecked",
+      "original_index": 348
+    },
+    {
+      "id": "record-dynamic-literals-singleton-named-array-e92df868",
+      "group": "records",
+      "original_name": "record dynamic literals singleton named array",
+      "original_index": 9078
+    },
+    {
+      "id": "record-dynamic-literals-named-array-runtime-bounds-41f769d6",
+      "group": "records",
+      "original_name": "record dynamic literals named array runtime bounds",
+      "original_index": 9077
+    },
+    {
+      "id": "record-dynamic-literals-named-array-bounds-f79fc835",
+      "group": "records",
+      "original_name": "record dynamic literals named array bounds",
+      "original_index": 9079
+    },
+    {
+      "id": "native-record-contexts-initialization-859aab2c",
+      "group": "records",
+      "original_name": "native record contexts initialization",
+      "original_index": 5491
+    },
+    {
+      "id": "native-record-references-field-cleanup-12737320",
+      "group": "records",
+      "original_name": "native record references field cleanup",
+      "original_index": 5525
+    },
+    {
+      "id": "native-record-references-maximum-failure-e9bf7374",
+      "group": "records",
+      "original_name": "native record references maximum failure",
+      "original_index": 5532
+    },
+    {
+      "id": "record-constant-source-local-622db6ae",
+      "group": "records",
+      "original_name": "record constant source local",
+      "original_index": 9728
+    },
+    {
+      "id": "record-constant-source-mismatch-0c228371",
+      "group": "records",
+      "original_name": "record constant source mismatch",
+      "original_index": 9737
+    },
+    {
+      "id": "record-constant-source-packing-mismatch-9fd8191e",
+      "group": "records",
+      "original_name": "record constant source packing mismatch",
+      "original_index": 9742
+    },
+    {
+      "id": "module-generators-scalar-order-60e757c1",
+      "group": "modules",
+      "original_name": "module generators scalar order",
+      "original_index": 1586
+    },
+    {
+      "id": "module-generators-scalar-order-unchecked-4a7d5835",
+      "group": "modules",
+      "original_name": "module generators scalar order unchecked",
+      "original_index": 1587
+    },
+    {
+      "id": "module-generators-uninitialized-value-bf16bf24",
+      "group": "modules",
+      "original_name": "module generators uninitialized value",
+      "original_index": 1619
+    },
+    {
+      "id": "module-generators-missing-value-6bc79031",
+      "group": "modules",
+      "original_name": "module generators missing value",
+      "original_index": 1618
+    },
+    {
+      "id": "module-instances-independent-state-d2d3dd0d",
+      "group": "modules",
+      "original_name": "module instances independent state",
+      "original_index": 8109
+    },
+    {
+      "id": "module-instances-uninitialized-field-cf6713bf",
+      "group": "modules",
+      "original_name": "module instances uninitialized field",
+      "original_index": 8776
+    },
+    {
+      "id": "module-instances-same-field-reference-alias-2d2f3fbf",
+      "group": "modules",
+      "original_name": "module instances same field reference alias",
+      "original_index": 8769
+    },
+    {
+      "id": "module-invariant-foreign-scalar-helper-repair-7793b37d",
+      "group": "modules",
+      "original_name": "module invariant foreign scalar helper repair",
+      "original_index": 6697
+    },
+    {
+      "id": "module-invariant-environment-initialization-failure-3aa00afe",
+      "group": "modules",
+      "original_name": "module invariant environment initialization failure",
+      "original_index": 8740
+    },
+    {
+      "id": "module-invariant-abstraction-not-callable-79cd17aa",
+      "group": "modules",
+      "original_name": "module invariant abstraction not callable",
+      "original_index": 8851
+    },
+    {
+      "id": "module-entry-initial-return-reaches-final-action-2bc1e78b",
+      "group": "modules",
+      "original_name": "module entry initial return reaches final action",
+      "original_index": 6459
+    },
+    {
+      "id": "module-entry-initial-return-failing-postcondition-1adcad5b",
+      "group": "modules",
+      "original_name": "module entry initial return failing postcondition",
+      "original_index": 6461
+    },
+    {
+      "id": "module-entry-instances-recursive-layout-16536d89",
+      "group": "modules",
+      "original_name": "module entry instances recursive layout",
+      "original_index": 7653
+    },
+    {
+      "id": "module-local-definition-independent-instances-581b40d7",
+      "group": "modules",
+      "original_name": "module local definition independent instances",
+      "original_index": 8135
+    },
+    {
+      "id": "module-local-definition-own-state-invariant-failure-1c95f2a9",
+      "group": "modules",
+      "original_name": "module local definition own state invariant failure",
+      "original_index": 8722
+    },
+    {
+      "id": "module-local-definition-immutable-constant-4a9ed197",
+      "group": "modules",
+      "original_name": "module local definition immutable constant",
+      "original_index": 8720
+    },
+    {
+      "id": "module-constant-scalar-snapshot-da67aeaf",
+      "group": "modules",
+      "original_name": "module constant scalar snapshot",
+      "original_index": 7988
+    },
+    {
+      "id": "module-constant-runtime-type-mismatch-bfc5eb6c",
+      "group": "modules",
+      "original_name": "module constant runtime type mismatch",
+      "original_index": 7993
+    },
+    {
+      "id": "module-constant-hidden-assignment-030c2b48",
+      "group": "modules",
+      "original_name": "module constant hidden assignment",
+      "original_index": 7992
+    },
+    {
+      "id": "module-binding-distinct-instance-element-references-59803f47",
+      "group": "modules",
+      "original_name": "module binding distinct instance element references",
+      "original_index": 6448
+    },
+    {
+      "id": "module-binding-uninitialized-read-aa9b7384",
+      "group": "modules",
+      "original_name": "module binding uninitialized read",
+      "original_index": 8079
+    },
+    {
+      "id": "module-binding-same-instance-element-references-94a1c4fb",
+      "group": "modules",
+      "original_name": "module binding same instance element references",
+      "original_index": 6449
+    },
+    {
+      "id": "module-array-componenttype-integration-d8be04da",
+      "group": "modules",
+      "original_name": "module array ComponentType integration",
+      "original_index": 7535
+    },
+    {
+      "id": "module-array-componenttype-unchecked-93b5d7f5",
+      "group": "modules",
+      "original_name": "module array ComponentType unchecked",
+      "original_index": 7536
+    },
+    {
+      "id": "module-array-componenttype-initial-action-failure-64b85c63",
+      "group": "modules",
+      "original_name": "module array ComponentType initial action failure",
+      "original_index": 7546
+    },
+    {
+      "id": "module-array-converter-size-mismatch-7ab5647b",
+      "group": "modules",
+      "original_name": "module array converter size mismatch",
+      "original_index": 7743
+    },
+    {
+      "id": "module-factory-global-direct-754aa556",
+      "group": "modules",
+      "original_name": "module factory global direct",
+      "original_index": 8186
+    },
+    {
+      "id": "module-factory-global-range-8e766a99",
+      "group": "modules",
+      "original_name": "module factory global range",
+      "original_index": 8200
+    },
+    {
+      "id": "module-factory-global-state-requires-instance-34b76dad",
+      "group": "modules",
+      "original_name": "module factory global state requires instance",
+      "original_index": 8206
+    },
+    {
+      "id": "collection-basic-scalar-allocation-f4349924",
+      "group": "collections",
+      "original_name": "collection basic scalar allocation",
+      "original_index": 1655
+    },
+    {
+      "id": "collection-basic-nil-guard-0fa43676",
+      "group": "collections",
+      "original_name": "collection basic nil guard",
+      "original_index": 1656
+    },
+    {
+      "id": "collection-basic-identity-assignment-cd8ba7a2",
+      "group": "collections",
+      "original_name": "collection basic identity assignment",
+      "original_index": 1672
+    },
+    {
+      "id": "collection-initializers-record-pointer-default-17545048",
+      "group": "collections",
+      "original_name": "collection initializers record pointer default",
+      "original_index": 5126
+    },
+    {
+      "id": "collection-initializers-value-parameter-contributes-to-maximum-f4e97604",
+      "group": "collections",
+      "original_name": "collection initializers value parameter contributes to maximum",
+      "original_index": 5130
+    },
+    {
+      "id": "collection-initializers-mutable-capture-rejected-0305a230",
+      "group": "collections",
+      "original_name": "collection initializers mutable capture rejected",
+      "original_index": 5158
+    },
+    {
+      "id": "collection-persistent-bindings-scalar-lifetime-954ddf4b",
+      "group": "collections",
+      "original_name": "collection persistent bindings scalar lifetime",
+      "original_index": 5348
+    },
+    {
+      "id": "collection-persistent-bindings-maximum-failure-ce6fbf64",
+      "group": "collections",
+      "original_name": "collection persistent bindings maximum failure",
+      "original_index": 5355
+    },
+    {
+      "id": "collection-persistent-bindings-packed-scalar-field-f51d0cd7",
+      "group": "collections",
+      "original_name": "collection persistent bindings packed scalar field",
+      "original_index": 5369
+    },
+    {
+      "id": "collection-open-copied-definition-unused-checked-3035ccfa",
+      "group": "collections",
+      "original_name": "collection open copied definition unused checked",
+      "original_index": 38314
+    },
+    {
+      "id": "collection-open-copied-definition-unused-unchecked-09d40876",
+      "group": "collections",
+      "original_name": "collection open copied definition unused unchecked",
+      "original_index": 38315
+    },
+    {
+      "id": "collection-open-copied-definition-division-at-allocation-checked-67431577",
+      "group": "collections",
+      "original_name": "collection open copied definition division at allocation checked",
+      "original_index": 38334
+    },
+    {
+      "id": "collection-forwarded-prototype-unused-checked-657d9d24",
+      "group": "collections",
+      "original_name": "collection forwarded prototype unused checked",
+      "original_index": 38335
+    },
+    {
+      "id": "collection-forwarded-prototype-unused-unchecked-8b7686ea",
+      "group": "collections",
+      "original_name": "collection forwarded prototype unused unchecked",
+      "original_index": 38336
+    },
+    {
+      "id": "collection-scalar-standards-absolute-testdirect-checked-7112fe1a",
+      "group": "collections",
+      "original_name": "collection scalar standards absolute TestDirect checked",
+      "original_index": 29119
+    },
+    {
+      "id": "collection-scalar-standards-absolute-testdirect-unchecked-881e7777",
+      "group": "collections",
+      "original_name": "collection scalar standards absolute TestDirect unchecked",
+      "original_index": 29120
+    },
+    {
+      "id": "collection-scalar-standards-condition-testdirect-3-checked-04b5d4d6",
+      "group": "collections",
+      "original_name": "collection scalar standards condition TestDirect 3 checked",
+      "original_index": 29445
+    },
+    {
+      "id": "collection-scalar-standards-condition-testdirect-3-unchecked-e3f4fc46",
+      "group": "collections",
+      "original_name": "collection scalar standards condition TestDirect 3 unchecked",
+      "original_index": 29446
+    },
+    {
+      "id": "collection-scalar-standards-reject-changed-operation-testdirect-checked-6070a66a",
+      "group": "collections",
+      "original_name": "collection scalar standards reject changed operation TestDirect checked",
+      "original_index": 29457
+    },
+    {
+      "id": "collection-scalar-standards-reject-changed-operation-testdirect-unchecked-44867a7a",
+      "group": "collections",
+      "original_name": "collection scalar standards reject changed operation TestDirect unchecked",
+      "original_index": 29458
+    },
+    {
+      "id": "collection-condition-profiles-single-check-array-testdirect-direct-checked-caacc6ae",
+      "group": "collections",
+      "original_name": "collection condition profiles single check array TestDirect direct checked",
+      "original_index": 25687
+    },
+    {
+      "id": "collection-condition-profiles-single-check-array-testdirect-direct-unchecked-40a15b80",
+      "group": "collections",
+      "original_name": "collection condition profiles single check array TestDirect direct unchecked",
+      "original_index": 25688
+    },
+    {
+      "id": "collection-condition-profiles-single-check-array-testdirect-failure-checked-d6227156",
+      "group": "collections",
+      "original_name": "collection condition profiles single check array TestDirect failure checked",
+      "original_index": 25693
+    },
+    {
+      "id": "collection-condition-profiles-single-check-array-testdirect-failure-unchecked-8227c73e",
+      "group": "collections",
+      "original_name": "collection condition profiles single check array TestDirect failure unchecked",
+      "original_index": 25694
+    },
+    {
+      "id": "readonly-parameter-4d84738c",
+      "group": "bindings",
+      "original_name": "readonly parameter",
+      "original_index": 11172
+    },
+    {
+      "id": "readonly-uninitialized-read-7bf9ec00",
+      "group": "bindings",
+      "original_name": "readonly uninitialized read",
+      "original_index": 11175
+    },
+    {
+      "id": "readonly-mutation-054cdabf",
+      "group": "bindings",
+      "original_name": "readonly mutation",
+      "original_index": 11176
+    },
+    {
+      "id": "reference-range-67e1b4c0",
+      "group": "bindings",
+      "original_name": "reference range",
+      "original_index": 11177
+    },
+    {
+      "id": "reference-uninitialized-read-1b9c61be",
+      "group": "bindings",
+      "original_name": "reference uninitialized read",
+      "original_index": 11174
+    },
+    {
+      "id": "reference-invariant-type-a52ba4b5",
+      "group": "bindings",
+      "original_name": "reference invariant type",
+      "original_index": 11179
+    },
+    {
+      "id": "sp4-import-pairs-scalar-readonly-readonly-different-checked-85b428eb",
+      "group": "bindings",
+      "original_name": "SP4 import pairs scalar readonly readonly different checked",
+      "original_index": 24274
+    },
+    {
+      "id": "sp4-import-pairs-scalar-readonly-readonly-different-unchecked-71e8ebd5",
+      "group": "bindings",
+      "original_name": "SP4 import pairs scalar readonly readonly different unchecked",
+      "original_index": 24275
+    },
+    {
+      "id": "sp4-import-pairs-scalar-readonly-readonly-same-checked-59948e5b",
+      "group": "bindings",
+      "original_name": "SP4 import pairs scalar readonly readonly same checked",
+      "original_index": 24276
+    },
+    {
+      "id": "sp4-import-pairs-scalar-readonly-readonly-same-unchecked-d9fb2bbb",
+      "group": "bindings",
+      "original_name": "SP4 import pairs scalar readonly readonly same unchecked",
+      "original_index": 24277
+    },
+    {
+      "id": "sp4-import-pairs-static-native-checked-6587fcd6",
+      "group": "bindings",
+      "original_name": "SP4 import pairs static native checked",
+      "original_index": 24534
+    },
+    {
+      "id": "sp4-import-pairs-static-native-unchecked-e15b1260",
+      "group": "bindings",
+      "original_name": "SP4 import pairs static native unchecked",
+      "original_index": 24535
+    },
+    {
+      "id": "sp4-export-pairs-scalar-readonly-readonly-different-checked-592e430e",
+      "group": "bindings",
+      "original_name": "SP4 export pairs scalar readonly readonly different checked",
+      "original_index": 24542
+    },
+    {
+      "id": "sp4-export-pairs-scalar-readonly-readonly-different-unchecked-42fcede8",
+      "group": "bindings",
+      "original_name": "SP4 export pairs scalar readonly readonly different unchecked",
+      "original_index": 24543
+    },
+    {
+      "id": "sp4-export-pairs-scalar-readonly-readonly-same-checked-ecebf490",
+      "group": "bindings",
+      "original_name": "SP4 export pairs scalar readonly readonly same checked",
+      "original_index": 24544
+    },
+    {
+      "id": "sp4-export-pairs-scalar-readonly-readonly-same-unchecked-8a372437",
+      "group": "bindings",
+      "original_name": "SP4 export pairs scalar readonly readonly same unchecked",
+      "original_index": 24545
+    },
+    {
+      "id": "sp4-export-pairs-static-scalar-var-var-different-checked-76b99185",
+      "group": "bindings",
+      "original_name": "SP4 export pairs static scalar var var different checked",
+      "original_index": 24684
+    },
+    {
+      "id": "sp4-export-pairs-static-scalar-var-var-different-unchecked-f9e0b985",
+      "group": "bindings",
+      "original_name": "SP4 export pairs static scalar var var different unchecked",
+      "original_index": 24687
+    },
+    {
+      "id": "sp4-stored-rights-signed-own-original-var-receiver-readonly-import-checked-17ea620d",
+      "group": "bindings",
+      "original_name": "SP4 stored rights signed own original var receiver readonly import checked",
+      "original_index": 16962
+    },
+    {
+      "id": "sp4-stored-rights-signed-own-original-var-receiver-readonly-import-unchecked-ae8170e5",
+      "group": "bindings",
+      "original_name": "SP4 stored rights signed own original var receiver readonly import unchecked",
+      "original_index": 16963
+    },
+    {
+      "id": "sp4-stored-rights-signed-own-original-readonly-receiver-readonly-import-checked-808648ad",
+      "group": "bindings",
+      "original_name": "SP4 stored rights signed own original readonly receiver readonly import checked",
+      "original_index": 16960
+    },
+    {
+      "id": "sp4-stored-rights-signed-own-original-readonly-receiver-readonly-import-unchecked-325e446b",
+      "group": "bindings",
+      "original_name": "SP4 stored rights signed own original readonly receiver readonly import unchecked",
+      "original_index": 16961
+    },
+    {
+      "id": "definition-snapshot-captured-alias-65d0708b",
+      "group": "bindings",
+      "original_name": "definition snapshot captured alias",
+      "original_index": 6280
+    },
+    {
+      "id": "assertion-annotation-unknown-mathematical-names-defb0c52",
+      "group": "contracts",
+      "original_name": "assertion annotation unknown mathematical names",
+      "original_index": 1403
+    },
+    {
+      "id": "assertion-annotation-unknown-mathematical-names-unchecked-592bd24e",
+      "group": "contracts",
+      "original_name": "assertion annotation unknown mathematical names unchecked",
+      "original_index": 1404
+    },
+    {
+      "id": "assertion-annotation-invariant-still-checked-3a31257b",
+      "group": "contracts",
+      "original_name": "assertion annotation invariant still checked",
+      "original_index": 1427
+    },
+    {
+      "id": "assertion-annotation-invariant-still-checked-unchecked-8a936db6",
+      "group": "contracts",
+      "original_name": "assertion annotation invariant still checked unchecked",
+      "original_index": 1428
+    },
+    {
+      "id": "assertion-annotation-not-callable-b84a7da4",
+      "group": "contracts",
+      "original_name": "assertion annotation not callable",
+      "original_index": 1425
+    },
+    {
+      "id": "assertion-annotation-not-callable-unchecked-d9bab6ec",
+      "group": "contracts",
+      "original_name": "assertion annotation not callable unchecked",
+      "original_index": 1426
+    },
+    {
+      "id": "type-precondition-range-manifest-true-a2c8035d",
+      "group": "contracts",
+      "original_name": "type precondition range manifest true",
+      "original_index": 1233
+    },
+    {
+      "id": "type-precondition-range-manifest-true-unchecked-408cf45b",
+      "group": "contracts",
+      "original_name": "type precondition range manifest true unchecked",
+      "original_index": 1234
+    },
+    {
+      "id": "type-precondition-range-runtime-false-8a8101dc",
+      "group": "contracts",
+      "original_name": "type precondition range runtime false",
+      "original_index": 1237
+    },
+    {
+      "id": "type-precondition-range-runtime-false-unchecked-06dfa59c",
+      "group": "contracts",
+      "original_name": "type precondition range runtime false unchecked",
+      "original_index": 1238
+    },
+    {
+      "id": "type-precondition-range-manifest-false-e5733998",
+      "group": "contracts",
+      "original_name": "type precondition range manifest false",
+      "original_index": 1235
+    },
+    {
+      "id": "type-precondition-range-manifest-false-unchecked-6da4f9a8",
+      "group": "contracts",
+      "original_name": "type precondition range manifest false unchecked",
+      "original_index": 1236
+    },
+    {
+      "id": "postcondition-failure-98b80e57",
+      "group": "contracts",
+      "original_name": "postcondition failure",
+      "original_index": 11121
+    },
+    {
+      "id": "sp5-value-transfer-signed-initialization-checked-flag-8c7b77d9",
+      "group": "contracts",
+      "original_name": "SP5 value transfer signed initialization checked flag",
+      "original_index": 1922
+    },
+    {
+      "id": "sp5-value-transfer-signed-initialization-unchecked-flag-edba14ab",
+      "group": "contracts",
+      "original_name": "SP5 value transfer signed initialization unchecked flag",
+      "original_index": 1923
+    },
+    {
+      "id": "sp5-value-transfer-invalid-array-bounds-checked-flag-40f0b62c",
+      "group": "contracts",
+      "original_name": "SP5 value transfer invalid array bounds checked flag",
+      "original_index": 2296
+    },
+    {
+      "id": "sp5-value-transfer-invalid-array-bounds-unchecked-flag-ae6399e1",
+      "group": "contracts",
+      "original_name": "SP5 value transfer invalid array bounds unchecked flag",
+      "original_index": 2297
+    },
+    {
+      "id": "set-values-integration-6a38ccdf",
+      "group": "sets",
+      "original_name": "set values integration",
+      "original_index": 6149
+    },
+    {
+      "id": "set-values-bounds-lower-8fbb002a",
+      "group": "sets",
+      "original_name": "set values bounds lower",
+      "original_index": 6160
+    },
+    {
+      "id": "set-values-native-resource-size-51c4787e",
+      "group": "sets",
+      "original_name": "set values native resource size",
+      "original_index": 6184
+    },
+    {
+      "id": "io-hello-02b149e8",
+      "group": "io",
+      "original_name": "IO hello",
+      "original_index": 11406
+    },
+    {
+      "id": "io-scalars-711e554b",
+      "group": "io",
+      "original_name": "IO scalars",
+      "original_index": 11407
+    },
+    {
+      "id": "io-separate-writes-f46845bc",
+      "group": "io",
+      "original_name": "IO separate writes",
+      "original_index": 11408
+    },
+    {
+      "id": "record-io-fixture-02380f18",
+      "group": "io",
+      "original_name": "record IO fixture",
+      "original_index": 10392
+    },
+    {
+      "id": "pointer-converters-nil-0d2da638",
+      "group": "machine",
+      "original_name": "pointer converters nil",
+      "original_index": 1
+    },
+    {
+      "id": "pointer-converters-nil-unchecked-c27d2676",
+      "group": "machine",
+      "original_name": "pointer converters nil unchecked",
+      "original_index": 2
+    },
+    {
+      "id": "pointer-converters-ordinary-roundtrip-a18e5e3c",
+      "group": "machine",
+      "original_name": "pointer converters ordinary roundtrip",
+      "original_index": 3
+    },
+    {
+      "id": "pointer-converters-ordinary-roundtrip-unchecked-ade8702e",
+      "group": "machine",
+      "original_name": "pointer converters ordinary roundtrip unchecked",
+      "original_index": 4
+    },
+    {
+      "id": "pointer-converters-released-address-2821364f",
+      "group": "machine",
+      "original_name": "pointer converters released address",
+      "original_index": 15
+    },
+    {
+      "id": "pointer-converters-released-address-unchecked-08b8019f",
+      "group": "machine",
+      "original_name": "pointer converters released address unchecked",
+      "original_index": 16
+    },
+    {
+      "id": "pointer-converters-narrow-result-ccd61c95",
+      "group": "machine",
+      "original_name": "pointer converters narrow result",
+      "original_index": 19
+    },
+    {
+      "id": "pointer-converters-narrow-result-unchecked-6c8b6b55",
+      "group": "machine",
+      "original_name": "pointer converters narrow result unchecked",
+      "original_index": 20
+    },
+    {
+      "id": "machine-storage-storageunit-field-b946fa80",
+      "group": "machine",
+      "original_name": "machine storage StorageUnit field",
+      "original_index": 1429
+    },
+    {
+      "id": "machine-storage-storageunit-field-unchecked-6297eafd",
+      "group": "machine",
+      "original_name": "machine storage StorageUnit field unchecked",
+      "original_index": 1430
+    },
+    {
+      "id": "machine-storage-reject-narrow-storageunit-6982c3ca",
+      "group": "machine",
+      "original_name": "machine storage reject narrow StorageUnit",
+      "original_index": 1441
+    },
+    {
+      "id": "machine-storage-reject-narrow-storageunit-unchecked-954828f5",
+      "group": "machine",
+      "original_name": "machine storage reject narrow StorageUnit unchecked",
+      "original_index": 1442
+    },
+    {
+      "id": "machine-record-empty-explicit-bits-3d64ee45",
+      "group": "machine",
+      "original_name": "machine record empty explicit bits",
+      "original_index": 6318
+    },
+    {
+      "id": "machine-record-dynamic-type-argument-mismatch-634e8117",
+      "group": "machine",
+      "original_name": "machine record dynamic type argument mismatch",
+      "original_index": 6326
+    },
+    {
+      "id": "machine-record-nested-alignment-violation-a2e61d1c",
+      "group": "machine",
+      "original_name": "machine record nested alignment violation",
+      "original_index": 6329
+    },
+    {
+      "id": "module-external-payload-word-13faa843",
+      "group": "machine",
+      "original_name": "module external payload word",
+      "original_index": 11494
+    },
+    {
+      "id": "module-external-payload-word-unchecked-ea8ec81a",
+      "group": "machine",
+      "original_name": "module external payload word unchecked",
+      "original_index": 11495
+    },
+    {
+      "id": "module-external-payload-runtime-argument-mismatch-20f06147",
+      "group": "machine",
+      "original_name": "module external payload runtime argument mismatch",
+      "original_index": 11530
+    },
+    {
+      "id": "module-external-payload-size-excludes-constants-b66b0973",
+      "group": "machine",
+      "original_name": "module external payload size excludes constants",
+      "original_index": 11542
+    },
+    {
+      "id": "module-external-payload-size-excludes-constants-unchecked-c11c552e",
+      "group": "machine",
+      "original_name": "module external payload size excludes constants unchecked",
+      "original_index": 11543
+    },
+    {
+      "id": "routine-address-integration-8efc8adf",
+      "group": "routines",
+      "original_name": "routine address integration",
+      "original_index": 6288
+    },
+    {
+      "id": "routine-address-captured-function-2476d11f",
+      "group": "routines",
+      "original_name": "routine address captured function",
+      "original_index": 6291
+    },
+    {
+      "id": "routine-address-function-wrong-kind-ff18fe6f",
+      "group": "routines",
+      "original_name": "routine address function wrong kind",
+      "original_index": 6293
+    },
+    {
+      "id": "routine-address-reject-narrow-target-fe723024",
+      "group": "routines",
+      "original_name": "routine address reject narrow target",
+      "original_index": 6296
+    },
+    {
+      "id": "compiler-staging-initialized-record-9f07187c",
+      "group": "core",
+      "original_name": "compiler staging initialized record",
+      "original_index": 0
+    },
+    {
+      "id": "collection-open-copied-definition-constant-chain-unused-unchecked-2e862e24",
+      "group": "regressions",
+      "original_name": "collection open copied definition constant chain unused unchecked",
+      "original_index": 38329
+    },
+    {
+      "id": "collection-open-copied-definition-constant-chain-allocate-checked-7f0e57e4",
+      "group": "regressions",
+      "original_name": "collection open copied definition constant chain allocate checked",
+      "original_index": 38330
+    },
+    {
+      "id": "collection-open-copied-definition-constant-chain-allocate-unchecked-4b3de05a",
+      "group": "regressions",
+      "original_name": "collection open copied definition constant chain allocate unchecked",
+      "original_index": 38331
+    },
+    {
+      "id": "collection-open-copied-definition-routine-checked-cb034e6d",
+      "group": "regressions",
+      "original_name": "collection open copied definition routine checked",
+      "original_index": 38332
+    },
+    {
+      "id": "collection-open-copied-definition-routine-unchecked-fba6cca5",
+      "group": "regressions",
+      "original_name": "collection open copied definition routine unchecked",
+      "original_index": 38333
+    },
+    {
+      "id": "collection-forwarded-prototype-allocate-checked-25801a72",
+      "group": "regressions",
+      "original_name": "collection forwarded prototype allocate checked",
+      "original_index": 38337
+    },
+    {
+      "id": "collection-forwarded-prototype-allocate-unchecked-902e6771",
+      "group": "regressions",
+      "original_name": "collection forwarded prototype allocate unchecked",
+      "original_index": 38338
+    },
+    {
+      "id": "collection-forwarded-prototype-repeat-checked-0e3e2642",
+      "group": "regressions",
+      "original_name": "collection forwarded prototype repeat checked",
+      "original_index": 38339
+    },
+    {
+      "id": "collection-forwarded-prototype-repeat-unchecked-5d1c3561",
+      "group": "regressions",
+      "original_name": "collection forwarded prototype repeat unchecked",
+      "original_index": 38340
+    },
+    {
+      "id": "collection-forwarded-prototype-loop-checked-fc6b118a",
+      "group": "regressions",
+      "original_name": "collection forwarded prototype loop checked",
+      "original_index": 38341
+    },
+    {
+      "id": "collection-forwarded-prototype-loop-unchecked-5f1540e6",
+      "group": "regressions",
+      "original_name": "collection forwarded prototype loop unchecked",
+      "original_index": 38342
+    },
+    {
+      "id": "collection-forwarded-prototype-closed-snapshot-checked-0037eae8",
+      "group": "regressions",
+      "original_name": "collection forwarded prototype closed snapshot checked",
+      "original_index": 38343
+    },
+    {
+      "id": "collection-forwarded-prototype-closed-snapshot-unchecked-8e4cfc57",
+      "group": "regressions",
+      "original_name": "collection forwarded prototype closed snapshot unchecked",
+      "original_index": 38344
+    },
+    {
+      "id": "collection-forwarded-prototype-offset-checked-08f2d1fc",
+      "group": "regressions",
+      "original_name": "collection forwarded prototype offset checked",
+      "original_index": 38345
+    },
+    {
+      "id": "collection-forwarded-prototype-offset-unchecked-d7b50160",
+      "group": "regressions",
+      "original_name": "collection forwarded prototype offset unchecked",
+      "original_index": 38346
+    },
+    {
+      "id": "collection-forwarded-prototype-two-independent-inputs-checked-44ca63b2",
+      "group": "regressions",
+      "original_name": "collection forwarded prototype two independent inputs checked",
+      "original_index": 38347
+    },
+    {
+      "id": "collection-forwarded-prototype-two-independent-inputs-unchecked-23d87c5c",
+      "group": "regressions",
+      "original_name": "collection forwarded prototype two independent inputs unchecked",
+      "original_index": 38348
+    },
+    {
+      "id": "collection-forwarded-prototype-layered-offset-checked-0db74274",
+      "group": "regressions",
+      "original_name": "collection forwarded prototype layered offset checked",
+      "original_index": 38349
+    },
+    {
+      "id": "collection-forwarded-prototype-layered-offset-unchecked-74fdba07",
+      "group": "regressions",
+      "original_name": "collection forwarded prototype layered offset unchecked",
+      "original_index": 38350
+    },
+    {
+      "id": "collection-forwarded-prototype-array-unused-checked-2289a27b",
+      "group": "regressions",
+      "original_name": "collection forwarded prototype array unused checked",
+      "original_index": 38351
+    },
+    {
+      "id": "collection-forwarded-prototype-array-unused-unchecked-f85c0b56",
+      "group": "regressions",
+      "original_name": "collection forwarded prototype array unused unchecked",
+      "original_index": 38352
+    },
+    {
+      "id": "collection-forwarded-prototype-array-allocate-checked-e0d191d2",
+      "group": "regressions",
+      "original_name": "collection forwarded prototype array allocate checked",
+      "original_index": 38353
+    },
+    {
+      "id": "collection-forwarded-prototype-array-allocate-unchecked-e660c187",
+      "group": "regressions",
+      "original_name": "collection forwarded prototype array allocate unchecked",
+      "original_index": 38354
+    },
+    {
+      "id": "collection-forwarded-prototype-record-unused-checked-9d9f6ae2",
+      "group": "regressions",
+      "original_name": "collection forwarded prototype record unused checked",
+      "original_index": 38355
+    },
+    {
+      "id": "collection-forwarded-prototype-record-unused-unchecked-0947ff9c",
+      "group": "regressions",
+      "original_name": "collection forwarded prototype record unused unchecked",
+      "original_index": 38356
+    },
+    {
+      "id": "collection-forwarded-prototype-record-allocate-checked-53897024",
+      "group": "regressions",
+      "original_name": "collection forwarded prototype record allocate checked",
+      "original_index": 38357
+    },
+    {
+      "id": "collection-forwarded-prototype-record-allocate-unchecked-6f3b97ee",
+      "group": "regressions",
+      "original_name": "collection forwarded prototype record allocate unchecked",
+      "original_index": 38358
+    },
+    {
+      "id": "readonly-independent-copy-record-checked-43776c27",
+      "group": "regressions",
+      "original_name": "readonly independent copy record checked",
+      "original_index": 38359
+    },
+    {
+      "id": "readonly-independent-copy-record-unchecked-2ae9960f",
+      "group": "regressions",
+      "original_name": "readonly independent copy record unchecked",
+      "original_index": 38360
+    },
+    {
+      "id": "readonly-independent-copy-array-checked-5a945e7d",
+      "group": "regressions",
+      "original_name": "readonly independent copy array checked",
+      "original_index": 38361
+    },
+    {
+      "id": "readonly-independent-copy-array-unchecked-afb21862",
+      "group": "regressions",
+      "original_name": "readonly independent copy array unchecked",
+      "original_index": 38362
+    }
+  ],
+  "shared_contract": "compiler status, program status, exact stdout, diagnostic substring; additional historical structural/ABI assertions are not all part of the maintained suite",
+  "retired_python": {
+    "git_revision": "7502b29",
+    "phase_evidence_revision": "ca071bb",
+    "removed_files": [
+      "doc/conformance/verify-phase-evidence.py",
+      "tests/acceptance.py",
+      "tests/backend_inventory.py",
+      "tests/binding_deferrals.py",
+      "tests/cgen.py",
+      "tests/cgen_compare.py",
+      "tests/cgen_observer.py",
+      "tests/collection_references.py",
+      "tests/collection_runtime.py",
+      "tests/conformance.py",
+      "tests/definition_fixtures.py",
+      "tests/definition_runtime.py",
+      "tests/driver.py",
+      "tests/emission_tail_fixtures.py",
+      "tests/external_bindings.py",
+      "tests/identity_fixtures.py",
+      "tests/import_listing.py",
+      "tests/include_paths.py",
+      "tests/io_files.py",
+      "tests/io_runtime.py",
+      "tests/legality.py",
+      "tests/legality_evaluations.py",
+      "tests/legality_model.py",
+      "tests/legality_program.py",
+      "tests/legality_report.py",
+      "tests/machine_profile.py",
+      "tests/machine_runtime.py",
+      "tests/module_depth.py",
+      "tests/native_components.py",
+      "tests/profile_runtime.py",
+      "tests/real.py",
+      "tests/record_runtime.py",
+      "tests/resource_limits.py",
+      "tests/semantic_depth.py",
+      "tests/semantic_obligations.py",
+      "tests/variant_runtime.py"
+    ],
+    "not_fully_ported": [
+      "exhaustive historical generated cross-products",
+      "name-specific generated-C structure and ABI assertions",
+      "independent JSON consumers and graph evaluators",
+      "extended driver fault injection, output preservation and diagnostic positions",
+      "extended Real and file-I/O matrices",
+      "read-only output-descriptor flush failure",
+      "sanitizer instrumentation of direct C unit/runtime programs"
+    ]
+  },
+  "additional_real_cases": {
+    "count": 11,
+    "fixtures": [
+      "basic",
+      "math",
+      "storage",
+      "contexts",
+      "files",
+      "ieee",
+      "dynamic",
+      "modules"
+    ],
+    "additional_modes": [
+      "optimized basic",
+      "unchecked basic",
+      "disabled extension rejected"
+    ],
+    "source": "tests/real/*.euc, expected stdout from the former real.py fixture map"
+  }
+}

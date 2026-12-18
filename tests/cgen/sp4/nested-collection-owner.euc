@@ -1,0 +1,24 @@
+type Main = module imports (var IO, var systemZone)
+ type TestLeaf = module imports (var systemZone) exports (var cells, var link, var value)
+  var cells: checkable collection of SignedInt
+  var link: ^cells := cells.nil
+  var value: SignedInt := 42
+  initially imports (var cells, var link, var systemZone) begin cells.New(link) link^ := 42 end start
+ end TestLeaf
+ type TestBranch = module imports (TestLeaf, var systemZone) exports (var cells, var link)
+  var cells: checkable collection of TestLeaf
+  var link: ^cells := cells.nil
+  initially imports (var cells, var link, var systemZone) begin cells.New(link) end start
+ end TestBranch
+ var pools: array 1 .. 2 of TestBranch
+ procedure Inspect(var whole: TestBranch, var item: SignedInt) = begin end Inspect
+ initially imports (Inspect, var pools, var IO, var systemZone) begin
+  var first: SignedInt := 1
+  var second: SignedInt := 1
+  Inspect(pools(first), pools(second).link^.link^)
+  IO.WriteLn(pools(second).link^.link^)
+  pools(1).link^.cells.Free(pools(1).link^.link)
+  pools(2).link^.cells.Free(pools(2).link^.link)
+  pools(1).cells.Free(pools(1).link) pools(2).cells.Free(pools(2).link)
+ end start
+end Main

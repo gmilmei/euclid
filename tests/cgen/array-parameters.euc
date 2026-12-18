@@ -1,0 +1,32 @@
+type Main = module
+    imports (var IO)
+    type Vector = array 1 .. 3 of SignedInt
+    procedure initialize(var values: Vector) =
+        begin
+            values(1) := 7
+            values(2) := 14
+            values(3) := 21
+        end initialize
+    function sum(values: Vector) returns result: SignedInt =
+        begin
+            result := 0
+            for index in 1 .. 3 loop
+                result := result + values(index)
+            end loop
+        end sum
+    procedure double(saved: Vector, var values: Vector) =
+        begin
+            for index in 1 .. 3 loop
+                values(index) := values(index) + saved(index)
+            end loop
+        end double
+    initially
+        imports (var IO, Vector, initialize, sum, double)
+        begin
+            var values: Vector
+            initialize(values)
+            IO.Write(sum(values), ' ')
+            double(values, values)
+            IO.WriteLn(sum(values))
+        end start
+end Main

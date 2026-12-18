@@ -1,0 +1,26 @@
+type Main = module
+    imports (var IO)
+    type TestPair = array 1 .. 2 of SignedInt
+    function make(first: Integer) returns makeResult: TestPair =
+        begin
+            makeResult(1) := first
+            makeResult(2) := first * 2
+        end make
+    function copy(values: TestPair) returns result: TestPair =
+        begin
+            return (values)
+        end copy
+    function sum(values: TestPair) returns result: SignedInt =
+        begin
+            return (values(1) + values(2))
+        end sum
+    initially
+        imports (var IO, TestPair, make, copy, sum)
+        begin
+            var values: TestPair := make(14)
+            IO.Write(sum(copy(values)), ' ')
+            values := make(28)
+            IO.WriteLn(sum(copy(make(28))))
+            assert (values(2) = 56)
+        end start
+end Main

@@ -1,0 +1,38 @@
+type Main = module imports (var IO, var systemZone)
+initially imports (var IO, var systemZone) begin
+  function Accept(n: Integer) returns result: Boolean =
+    pre (n not = 0) begin return (n > 0) end Accept
+  type TestBranch(n: Integer) =
+    array false .. (n not = 0 and Accept(n)) of SignedInt
+  type TestPair(a, b: Integer) = record
+    var first: TestBranch(a) var second: TestBranch(b)
+  end TestPair
+  type TestBase(firstFlag, secondFlag, thirdFlag, fourthFlag: Boolean) = record
+    var left: record var first: array false .. firstFlag of SignedInt var second: array false .. secondFlag of SignedInt end record
+    var right: record var first: array false .. thirdFlag of SignedInt var second: array false .. fourthFlag of SignedInt end record
+  end TestBase
+  type TestAlias(x, y: Integer) = TestBase(x not = 0 and Accept(x), y not = 0 and Accept(y), y not = 0 and Accept(y), x not = 0 and Accept(x))
+  type TestDirect(x, y: Integer) = record var left: TestPair(x, y) var right: TestPair(y, x) end TestDirect
+  procedure Allocate(var objects: checkable collection of TestAlias(unknown, unknown),
+                     var pointer: ^objects, a, b: Integer) =
+    imports (var systemZone) begin
+    objects.New(pointer, a, b)
+    pointer^.left.first(false) := 11
+    pointer^.left.second(false) := 22
+    if pointer^.left.first.IndexType.last then pointer^.left.first(true) := 31 end if
+    if pointer^.left.second.IndexType.last then pointer^.left.second(true) := 32 end if
+    pointer^.right.first(false) := 11
+    pointer^.right.second(false) := 22
+    if pointer^.right.first.IndexType.last then pointer^.right.first(true) := 31 end if
+    if pointer^.right.second.IndexType.last then pointer^.right.second(true) := 32 end if
+  end Allocate
+  var cells: checkable collection of TestDirect(unknown, unknown)
+  var pointer: ^cells := cells.nil
+  Allocate(cells, pointer, 0, 1)
+  begin const saved := pointer^ cells.Free(pointer)
+    IO.WriteLn(saved.left.first.IndexType.last, ' ', saved.left.second.IndexType.last, ' ',
+               saved.left.first.n, ' ', saved.left.second.n, ' ',
+               saved.right.first.IndexType.last, ' ', saved.right.second.IndexType.last, ' ',
+               saved.right.first.n, ' ', saved.right.second.n)
+  end
+end start end Main

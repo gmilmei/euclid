@@ -1,0 +1,13 @@
+type Main = module imports (var IO, var systemZone)
+
+initially imports (var IO, var systemZone) begin
+var cells: counted collection of SignedInt pervasive
+  type TestLink = ^cells
+  var p: TestLink := cells.nil
+  function Create(seed: TestLink) returns result: record
+  var item: module imports (seed, TestLink) exports (:=, Read)
+  function Read returns readResult: SignedInt = imports (seed) begin return (seed^) end Read end module end record = imports (TestLink) begin end Create cells.New(p) p^ := 42 begin
+  const saved := Create(p) IO.WriteLn(saved.item.Read, ' ', p^.refCount) end IO.WriteLn(p^.refCount)
+end start
+
+end Main

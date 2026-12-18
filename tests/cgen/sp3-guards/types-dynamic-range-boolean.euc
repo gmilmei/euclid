@@ -1,0 +1,14 @@
+type Main = module imports (var IO)
+
+initially imports (var IO) begin
+var lo: Boolean := false var hi: Boolean := true
+ const low := lo const high := hi pervasive type TestRange = low .. high
+ function Copy(value: TestRange) returns result: TestRange = begin return
+(value) end Copy
+ type TestOwner = module exports (var alias) var data: TestRange :=
+true bind var alias to data end TestOwner
+ var owner: TestOwner owner.alias := Copy(owner.alias) IO.WriteLn(owner.alias =
+true)
+end start
+
+end Main

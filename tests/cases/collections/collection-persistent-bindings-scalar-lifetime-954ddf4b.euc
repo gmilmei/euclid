@@ -1,0 +1,7 @@
+type Main = module imports (var systemZone)
+
+initially imports (var systemZone) begin
+checked var cells: counted collection of SignedInt type TestLink = ^cells var p: TestLink := cells.nil type TestHolder = module imports (var p, var cells) exports (var alias) bind var alias to p^ end TestHolder cells.New(p) p^ := 42 begin var q: TestLink := p begin var h: TestHolder assert (p^.refCount = 3) p := cells.nil assert (q^.refCount = 2 and h.alias = 42) h.alias := 43 assert (q^ = 43) end assert (q^.refCount = 1) end assert (p = cells.nil)
+end start
+
+end Main

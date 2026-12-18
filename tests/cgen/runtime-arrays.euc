@@ -1,0 +1,22 @@
+type Main = module
+    imports (var IO)
+    type Vector(length: Integer) = array 1 .. length of SignedInt
+    function sum(length: Integer) returns result: SignedInt =
+        imports (Vector)
+        begin
+            var values: Vector(length)
+            result := 0
+            for index in 1 .. length loop
+                values(index) := index * 7
+                result := result + values(index)
+            end loop
+            return
+        end sum
+    initially
+        imports (var IO, sum)
+        begin
+            var requested: SignedInt
+            IO.Read(requested)
+            IO.WriteLn(sum(requested))
+        end start
+end Main

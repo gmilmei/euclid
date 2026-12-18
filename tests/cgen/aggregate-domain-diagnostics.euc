@@ -1,0 +1,8 @@
+type Main = module imports (var IO)
+
+initially imports (var IO) begin
+type TestData = record var width: SignedInt var flag: Boolean end TestData function Identity(data: TestData) returns result: TestData = begin return (data) end Identity type TestDirect(seed: TestData) = record var items: array 1 .. Identity(seed).flag of SignedInt end TestDirect var cells: collection of TestDirect(unknown)
+const copy: TestData := (1, true)
+end start
+
+end Main

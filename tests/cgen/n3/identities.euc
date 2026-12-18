@@ -1,0 +1,35 @@
+{ Equal actuals do not merge distinct local declaration executions. }
+type Main = module imports (var IO)
+  function Create(seed: SignedInt) returns result:
+    module imports (seed) exports (:=, Read, Change)
+      var value: SignedInt := seed
+      function Read returns answer: SignedInt = imports (value) begin
+        return (value)
+      end Read
+      procedure Change(next: SignedInt) = imports (var value) begin
+        value := next
+      end Change
+    end module = begin
+  end Create
+  function Walk(depth: SignedInt) returns result: SignedInt =
+    imports (Create, Walk) begin
+    const local := Create(depth)
+    var copy: local.ItsType
+    copy := local
+    if depth > 0 then return (copy.Read + Walk(depth - 1)) end if
+    return (copy.Read)
+  end Walk
+  initially imports (Create, Walk, var IO) begin
+    const first := Create(21)
+    const second := Create(21)
+    var copy: first.ItsType
+    copy := first
+    copy.Change(42)
+    begin
+      const snapshot := copy
+      copy.Change(63)
+      IO.WriteLn(first.Read, ' ', second.Read, ' ', snapshot.Read, ' ', copy.Read)
+    end
+    IO.WriteLn(Walk(3))
+  end start
+end Main

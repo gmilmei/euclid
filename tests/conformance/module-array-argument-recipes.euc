@@ -1,0 +1,28 @@
+type TestCell(seed: Integer) = module
+    exports (:=, Read)
+    var value: SignedInt := seed
+    function Read returns result: SignedInt = imports (value) begin
+        return (value)
+    end Read
+end TestCell
+
+type Main = module imports (TestCell)
+    function Make(seed, count: Integer)
+        returns result: array 1 .. count of TestCell(seed) = begin
+    end Make
+    function Sum(seed, count: Integer,
+        values: array 1 .. count of TestCell(seed))
+        returns result: SignedInt = begin
+        result := 0
+        for position in 1 .. count loop
+            result := result + values(position).Read
+        end loop
+    end Sum
+    initially imports (Make, Sum) begin
+        var requested: SignedInt := 7
+        var input: SignedInt := 2
+        const count := input
+        const saved := Make(requested, count)
+        assert (Sum(requested, count, saved) = requested * count)
+    end start
+end Main

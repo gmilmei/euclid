@@ -1,0 +1,12 @@
+type Main = module imports (var IO)
+ function Probe returns result: Boolean = begin
+  assert (false)
+  return (true)
+ end Probe
+ procedure Run = imports (Probe) pre (Probe) post (Probe)
+ begin not checked end Run
+ initially imports (Run, var IO) begin
+  Run
+  IO.WriteLn(42)
+ end start
+end Main

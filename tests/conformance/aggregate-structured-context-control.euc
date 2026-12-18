@@ -1,0 +1,6 @@
+{ Pending: manifest aggregate key capture emits an invalid C binding. }
+type Main = module
+type Payload = record var number: SignedInt end Payload const defaultKey: Payload := (1) type Box = module imports(Payload, defaultKey) exports(Value with(:=, =), seed, Create) type Value(sample: Payload) = record var number: SignedInt end Value type SeedType = Value(defaultKey) const seed: Value(defaultKey) := (1) function Create(inputData: Payload) returns result: Value(inputData) = imports(Value) begin result.number := 1 end Create end Box
+initially imports (Payload, Box) begin
+var input: Payload input.number := 1 begin const selected := Box.Create(input) input.number := 3 case selected of Box.seed => end(Box.seed) end case end
+end start end Main

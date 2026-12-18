@@ -1,0 +1,22 @@
+type TestOperations = module exports (:=, Read, var alias)
+  var value: SignedInt := 1
+  bind var alias to value
+  function Read returns result: SignedInt = begin return (1) end Read
+end TestOperations
+type Main = module imports (TestOperations, var IO, var systemZone)
+  type TestData = record var width: SignedInt := 1 var box: TestOperations end TestData
+  type TestWrapper = record var data: TestData end TestWrapper
+initially imports (TestOperations, TestData, TestWrapper, var IO, var systemZone) begin
+  var source: TestWrapper const seed := source
+  type TestBase(data: TestData, n: Integer) = array 1 .. n + data.box.Read of SignedInt
+  type TestAlias(wrapper: TestWrapper, n: Integer) = TestBase(wrapper.data, n)
+  type TestDirect(wrapper: TestWrapper, n: Integer) = array 1 .. n + wrapper.data.box.Read of SignedInt
+  procedure Allocate(var objects: checkable collection of TestDirect(unknown, unknown), var p: ^objects) =
+    imports (seed, var systemZone) begin
+      objects.New(p, seed, 2)
+      for i in 1 .. 3 loop p^(i) := 0 end loop p^(3) := 42
+    end Allocate
+  var cells: checkable collection of TestAlias(unknown, unknown)
+  var p: ^cells := cells.nil source.data.box.alias := 9 Allocate(cells, p)
+  begin const saved := p^ cells.Free(p) IO.WriteLn(saved(3), ' ', saved.n) end
+end start end Main

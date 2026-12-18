@@ -1,0 +1,4 @@
+type Main = module imports (var IO, var systemZone) initially imports (var IO, var systemZone) begin
+type TestLeft = array 1 .. 2 of SignedInt type TestRight = array 0 .. 1 of SignedInt var left: TestLeft var right: TestRight
+left := { transfer site } right
+end start end Main

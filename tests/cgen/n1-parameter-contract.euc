@@ -1,0 +1,33 @@
+type Main = module imports (var IO, var systemZone)
+initially imports (var IO, var systemZone) begin
+  var roots: counted collection of SignedInt
+  pervasive type TestLink = ^roots
+  var root: TestLink := roots.nil
+  type TestLimit = record var maximum: SignedInt var link: TestLink end TestLimit
+  procedure Run(limit: TestLimit, requested: Integer) =
+    imports (var IO, var systemZone) begin
+    begin
+      type TestBase(extent: Integer) = pre (extent <= limit.maximum)
+        array 1 .. extent of SignedInt
+      type TestAlias(n: Integer) = TestBase(n + 1)
+      type TestDirect(n: Integer) = array 1 .. n + 1 of SignedInt
+      procedure Allocate(var objects: checkable collection of TestDirect(unknown),
+                         var pointer: ^objects, n: Integer) =
+        imports (var systemZone) begin
+        objects.New(pointer, n)
+        for item in 1 .. n + 1 loop pointer^(item) := 0 end loop
+        pointer^(3) := 42
+      end Allocate
+      var cells: checkable collection of TestAlias(unknown)
+      var pointer: ^cells := cells.nil
+      Allocate(cells, pointer, requested)
+      begin const saved := pointer^ cells.Free(pointer)
+        IO.WriteLn(saved(3), ' ', saved.n, ' ', limit.link^.refCount)
+      end
+    end
+  end Run
+  var input: TestLimit
+  roots.New(root) root^ := 99 input.link := root
+  input.maximum := 9 Run(input, 2) IO.WriteLn(root^.refCount)
+  input.maximum := 8 Run(input, 2) IO.WriteLn(root^.refCount)
+end start end Main

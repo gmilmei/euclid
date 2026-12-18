@@ -1,0 +1,88 @@
+type TestCell(n: Integer) = module
+    exports (:=, =, var index, var alias, var tail, var recordAlias,
+             TestPayload with (var items))
+    type TestData = array 1 .. n of SignedInt
+    function Initialize returns result: TestData = begin
+        for position in result.IndexType loop
+            result(position) := position * 21
+        end loop
+    end Initialize
+    var data: TestData := Initialize
+    var index: SignedInt := 1
+    bind (var alias to data(index), var tail to data(2))
+    type TestPayload = record var items: array 1 .. n of SignedInt end TestPayload
+    function InitializePayload returns result: TestPayload = begin
+        for position in result.items.IndexType loop
+            result.items(position) := position * 42 + 42
+        end loop
+    end InitializePayload
+    var payload: TestPayload := InitializePayload
+    bind var recordAlias to payload
+end TestCell
+
+type TestHolder(n: Integer) = module
+    imports (TestCell)
+    exports (:=, =, var index, var selected,
+             TestItem with (:=, =, var index, var alias, var tail,
+                            var recordAlias, TestPayload with (var items)))
+    type TestItem = TestCell(n)
+    var cells: array 1 .. 2 of TestItem
+    var index: SignedInt := 1
+    bind var selected to cells(index)
+end TestHolder
+
+type Main = module
+    imports (TestHolder, var IO)
+    initially imports (TestHolder, var IO) begin
+        var input: SignedInt
+        IO.Read(input)
+        begin
+            const n := input
+            type TestItem = TestHolder(n)
+            var sources, targets: array 1 .. 3 of TestItem
+            var matrix: array 1 .. 2 of array 1 .. 3 of TestItem
+            procedure TestCopy(var destination: array 1 .. 3 of TestItem,
+                           readonly source: array 1 .. 3 of TestItem) = begin
+                destination := source
+            end TestCopy
+            sources(3).index := 2
+            sources(3).selected.index := 2
+            sources(3).selected.alias := 63
+            TestCopy(targets, sources)
+            assert (targets = sources and targets(3).index = 2)
+            assert (targets(3).selected.index = 2)
+            assert (targets(3).selected.alias = 63)
+            assert (targets(3).selected.recordAlias.items(1) = 84)
+            begin
+                bind var nested to targets(3).selected.recordAlias.items(1)
+                nested := 9
+                assert (nested = 9)
+            end
+            assert (targets(3).selected.recordAlias.items(1) = 9)
+            assert (sources(3).selected.recordAlias.items(1) = 84)
+            sources(3).selected.alias := 0
+            targets(3).selected.alias := 7
+            assert (sources(3).selected.alias = 0)
+            assert (targets(3).selected.alias = 7)
+            assert (targets(3).selected.tail = 42)
+            assert (targets(1).selected.alias = 21 and targets not = sources)
+            targets := targets
+            matrix(1) := targets
+            matrix(2) := sources
+            matrix(2) := matrix(1)
+            assert (matrix(2)(3).selected.alias = 7)
+            begin
+                const frozen := targets
+                const savedMatrix := matrix
+                function Read returns r: SignedInt = imports (savedMatrix) begin
+                    return (savedMatrix(2)(3).selected.alias)
+                end Read
+                targets := sources
+                matrix(2)(3).selected.alias := 99
+                assert (Read = 7 and matrix(1)(3).selected.alias = 7)
+                assert (frozen(3).selected.alias = 7 and targets(3).selected.alias = 0)
+                IO.WriteLn(frozen(3).selected.alias)
+            end
+        end
+    end start
+end Main

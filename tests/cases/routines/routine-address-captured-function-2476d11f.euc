@@ -1,0 +1,24 @@
+type Main = machine dependent module imports (var IO)
+  type TestWords = array 1 .. 1 of UnsignedInt
+  type TestEntry = record var value: AddressType end TestEntry
+  converter ProcedureAddress(procedure) returns AddressType
+  converter FunctionAddress(function) returns AddressType
+  converter FunctionWords(function) returns TestWords
+  converter FunctionEntry(function) returns TestEntry
+initially imports (ProcedureAddress, FunctionAddress, FunctionWords,
+                   FunctionEntry, var IO)
+begin
+  var input: SignedInt := 42
+  const seed := input
+  procedure Never(n: Integer) = begin assert (false) end Never
+  function Compute(n: Integer) returns r: SignedInt = imports (seed)
+  begin assert (false) return (n + seed) end Compute
+  var saved: AddressType := FunctionAddress(Compute)
+  const words := FunctionWords(Compute)
+  const entry := FunctionEntry(Compute)
+  assert (saved not = 0 and ProcedureAddress(Never) not = 0)
+  assert (saved = FunctionAddress(Compute))
+  assert (words(1) = saved and entry.value = saved)
+  IO.WriteLn(42)
+end start
+end Main

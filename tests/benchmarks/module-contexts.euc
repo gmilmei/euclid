@@ -1,0 +1,22 @@
+type Main = module
+    imports (var IO)
+    type Box(seed: SignedInt) = module
+        exports (:=, Read)
+        function Read returns result: SignedInt =
+            imports (seed)
+            begin return(seed) end Read
+    end Box
+    function Create(seed: SignedInt) returns result: Box(seed) =
+        imports (Box)
+        begin end Create
+    initially imports (Create, var IO)
+        begin
+            var total: SignedInt := 0
+            for index in 1 .. 100000000 loop
+                const original := Create(index)
+                const saved := original
+                total := total + saved.Read mod 97
+            end loop
+            IO.WriteLn(total)
+        end start
+end Main

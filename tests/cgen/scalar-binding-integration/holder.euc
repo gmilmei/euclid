@@ -1,0 +1,9 @@
+include TestBox from 'box.euc'
+
+type TestHolder(n: Integer) = module
+    imports (TestBox)
+    exports (:=, var alias)
+
+    var child: TestBox(n)
+    bind var alias to child.value
+end TestHolder

@@ -1,0 +1,2 @@
+variant-runtime.euc:17:9: error: record value requires an identical runtime type: record variant tag constraints differ
+variant-runtime.euc:3:5: note: required type is defined here

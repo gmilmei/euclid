@@ -1,0 +1,23 @@
+type Main = module imports (var systemZone)
+initially imports (var systemZone) begin
+  var roots: counted collection of SignedInt
+  type Link = ^roots
+  type Holder(seed: Link, width: Integer) = module imports (Link)
+    exports (Row with (:=, =, IndexType, ComponentType))
+    var matrix: array 1 .. 2 of array 1 .. width of SignedInt
+    type Row = matrix.ComponentType
+  end Holder
+  var pointer: Link := roots.nil
+  roots.New(pointer)
+  pointer^ := 42
+  begin
+    const frozen := pointer
+    var owner: Holder(frozen, 3)
+    const before := pointer^.refCount
+    type SavedRow = owner.Row
+    var row: SavedRow
+    row(3) := 42
+    assert (row(3) = 42 and pointer^.refCount = before)
+  end
+  assert (pointer^.refCount = 1)
+end start end Main

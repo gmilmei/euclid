@@ -1,0 +1,42 @@
+type Main = module imports (var IO, var systemZone)
+initially imports (var IO, var systemZone) begin
+  var owners: counted collection of SignedInt
+  var owner: ^owners := owners.nil
+  owners.New(owner) owner^ := 0
+  begin const seed := owner
+type TestOperations(delta: Integer) = module imports (delta, seed) exports (:=, Accept)
+  function Accept(n: Integer) returns result: Boolean =
+    imports (delta, seed) pre (n not = 0) begin return (n > delta + seed^) end Accept
+end TestOperations
+  type TestBranch(ops: TestOperations(0), n: Integer) =
+    array false .. (n not = 0 and ops.Accept(n)) of SignedInt
+  type TestBase(firstFlag, secondFlag: Boolean) = record
+    var first: array false .. firstFlag of SignedInt
+    var second: array false .. secondFlag of SignedInt
+  end TestBase
+  type TestAlias(operations: TestOperations(0), x, y: Integer) =
+    TestBase(x not = 0 and operations.Accept(x), y not = 0 and operations.Accept(y))
+  type TestDirect(operations: TestOperations(0), x, y: Integer) = record
+    var first: TestBranch(operations, x)
+    var second: TestBranch(operations, y)
+  end TestDirect
+  var operationsSource: TestOperations(0)
+  procedure Allocate(var objects: checkable collection of TestDirect(unknown, unknown, unknown),
+                     var pointer: ^objects, a, b: Integer) =
+    imports (operationsSource, var systemZone) begin
+    objects.New(pointer, operationsSource, a, b)
+    pointer^.first(false) := 11
+    pointer^.second(false) := 22
+    if pointer^.first.IndexType.last then pointer^.first(true) := 31 end if
+    if pointer^.second.IndexType.last then pointer^.second(true) := 32 end if
+  end Allocate
+  var cells: checkable collection of TestAlias(unknown, unknown, unknown)
+  var pointer: ^cells := cells.nil
+  Allocate(cells, pointer, 0, 1)
+  begin const baseline := owner^.refCount
+    const saved := pointer^ cells.Free(pointer)
+    IO.WriteLn(saved.first.IndexType.last, ' ', saved.second.IndexType.last, ' ',
+               saved.firstFlag, ' ', saved.secondFlag)
+    assert (owner^.refCount = baseline)
+  end
+end end start end Main

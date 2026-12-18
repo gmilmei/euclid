@@ -1,0 +1,9 @@
+include Library from 'library.euc'
+type Application = module
+    imports (Library)
+    procedure run =
+        imports (Library)
+        begin
+            Library.use
+        end run
+end Application

@@ -1,0 +1,22 @@
+type Main = module
+    imports (var IO)
+    type TestPair = array 1 .. 2 of SignedInt
+    const initial: TestPair := (21, 42)
+    initially
+        imports (var IO, TestPair, initial)
+        begin
+            var first: TestPair := initial
+            var second: TestPair
+            second := first
+            begin
+                bind selected to second(1)
+                first(1) := 0
+                assert (selected = 21)
+            end
+            begin
+                const saved := second
+                second(2) := 0
+                IO.WriteLn(saved(1), ' ', saved(2))
+            end
+        end start
+end Main

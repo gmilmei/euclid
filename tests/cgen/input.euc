@@ -1,0 +1,11 @@
+type Main = module
+    imports (var IO)
+    initially
+        imports (var IO)
+        begin
+            var number: SignedInt
+            IO.Write('Enter an integer: ')
+            IO.ReadLn(number)
+            IO.WriteLn('You entered ', number)
+        end start
+end Main

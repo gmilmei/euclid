@@ -1,0 +1,43 @@
+type TestHolder(seed, n: Integer) = module
+  exports (:=, TestRow with (:=, IndexType with (=, last), ComponentType),
+    TestItem with (:=, var value, var values, tag), var matrix)
+  var matrix: array 1 .. 2 of array 1 .. n of SignedInt
+  type TestPayload = record
+    const tag := seed
+    var value: SignedInt := seed
+    var values: array 1 .. n of SignedInt
+  end TestPayload
+  var sample: array 1 .. 1 of TestPayload
+  type TestRow = matrix.ComponentType
+  type TestItem = sample.ComponentType
+initially imports (var matrix, var sample)
+begin
+  for i in matrix.IndexType loop
+    for j in matrix(i).IndexType loop matrix(i)(j) := 100 end loop
+  end loop
+  for i in sample.IndexType loop
+  for j in sample(i).values.IndexType loop sample(i).values(j) := 200 end loop
+  sample(i).value := 300
+  end loop
+end start
+end TestHolder
+
+type Main = module imports (TestHolder, var IO)
+initially imports (TestHolder, var IO)
+begin
+  function Make(seed, n: Integer) returns r: TestHolder(seed, n) = begin end Make
+  const first := Make(42, 3)
+  const second := Make(27, 5)
+  var row: first.TestRow
+  var other: second.TestRow
+  var item: first.TestItem
+  var another: second.TestItem
+  row(3) := item.value
+  other(5) := another.value
+  item.values(3) := row(3)
+  another.values(5) := other(5)
+  assert (row.IndexType.last = 3 and other.IndexType.last = 5)
+  assert (item.tag = 42 and another.tag = 27)
+  IO.WriteLn(item.values(3) + another.values(5))
+end start
+end Main

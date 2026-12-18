@@ -1,0 +1,8 @@
+type Main = module
+    imports (var IO)
+    initially
+        imports (var IO)
+        begin
+            IO.WriteLn('Hello, Euclid!')
+        end start
+end Main

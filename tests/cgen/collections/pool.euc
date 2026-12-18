@@ -1,0 +1,52 @@
+type TestPool = module
+    imports (var systemZone)
+    exports (var cells, TestLink with (:=, =, ^), Make, TestCopy,
+        TestPair with (:=, =, var first, var second),
+        Hold with (:=, Read))
+
+    var cells: counted collection of SignedInt
+    type TestLink = ^cells
+    type TestPair = record
+        var first, second: TestLink
+    end TestPair
+
+    procedure Make(var pointer: TestLink, value: SignedInt) =
+        imports (var cells, var systemZone) begin
+        cells.New(pointer)
+        pointer^ := value
+    end Make
+
+    function TestCopy(value: TestPair) returns result: TestPair = begin
+        return (value)
+    end TestCopy
+
+    type Hold(seed: TestLink) = module
+        exports (:=, Read)
+        function Read returns result: SignedInt = imports (seed) begin
+            return (seed^)
+        end Read
+    end Hold
+end TestPool
+
+type NativeWords = machine dependent module
+    exports (TestWord with (:=, =), FromWord, ToWord)
+    type TestWord = machine dependent record
+        var value(at 0): UnsignedInt
+    end TestWord
+    converter FromWord(UnsignedInt) returns TestWord
+    converter ToWord(TestWord) returns UnsignedInt
+end NativeWords
+
+type Views = module
+    imports (TestPool)
+    exports (ReadOnly with (cells, TestLink with (:=, =, ^), Make),
+        TestHidden with (Make))
+    type ReadOnly = TestPool
+    type TestHidden = TestPool
+end Views
+
+type Unselected = module
+    initially begin
+        assert (false)
+    end start
+end Unselected

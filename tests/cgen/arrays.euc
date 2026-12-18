@@ -1,0 +1,28 @@
+type Main = module
+    imports (var IO)
+    initially
+        imports (var IO)
+        begin
+            var prime: array 2 .. 100 of Boolean
+            var count: SignedInt := 0
+            for number in 2 .. 100 loop
+                prime(number) := true
+            end loop
+            for candidate in 2 .. 10 loop
+                if prime(candidate) then
+                    begin
+                        var multiple: SignedInt := candidate * candidate
+                        loop
+                            exit when multiple > 100
+                            prime(multiple) := false
+                            multiple := multiple + candidate
+                        end loop
+                    end
+                end if
+            end loop
+            for number in 2 .. 100 loop
+                if prime(number) then count := count + 1 end if
+            end loop
+            IO.WriteLn(count, ' primes')
+        end start
+end Main

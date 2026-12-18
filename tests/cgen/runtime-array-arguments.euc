@@ -1,0 +1,37 @@
+type Main = module
+    imports (var IO)
+    type TestPair = array 1 .. 2 of SignedInt
+    procedure fill(var values: TestPair) =
+        begin
+            values(1) := 21
+            values(2) := 42
+        end fill
+    procedure check(readonly values: TestPair) =
+        begin
+            assert (values(2) = 42)
+        end check
+    procedure double(saved: TestPair, var values: TestPair) =
+        begin
+            values(1) := values(1) + saved(1)
+            values(2) := values(2) + saved(2)
+        end double
+    function total(values: TestPair) returns result: SignedInt =
+        begin
+            return (values(1) + values(2))
+        end total
+    initially
+        imports (var IO, fill, check, double, total)
+        begin
+            var requested: SignedInt
+            IO.Read(requested)
+            begin
+                const length := requested
+                var values: array 1 .. length of SignedInt
+                fill(values)
+                check(values)
+                IO.Write(total(values), ' ')
+                double(values, values)
+                IO.WriteLn(total(values))
+            end
+        end start
+end Main

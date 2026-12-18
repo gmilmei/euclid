@@ -1,0 +1,28 @@
+include Hardware from 'hardware.euc'
+type Main = module
+    imports (Hardware, var IO)
+    function Calculate(input: Integer) returns result: SignedInt =
+        imports (Hardware)
+        begin
+            var values: array 1 .. 2 of Hardware.TestWord
+            values(1) := Hardware.Make(input)
+            values(2) := Hardware.Make(-input)
+            begin
+                const saved := values
+                function Sum returns sumResult: SignedInt =
+                    imports (Hardware, saved)
+                    begin
+                        return (Hardware.Read(saved(1)) +
+                                Hardware.Read(saved(2)))
+                    end Sum
+                Hardware.Set(values(1), 0)
+                assert (values.size = 128 and values.alignment = 64)
+                result := Sum + Hardware.Read(values(1))
+            end
+        end Calculate
+    initially imports (var IO, Calculate) begin
+        var input: SignedInt
+        IO.Read(input)
+        IO.WriteLn(Calculate(input))
+    end start
+end Main

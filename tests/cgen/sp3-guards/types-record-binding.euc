@@ -1,0 +1,12 @@
+type Main = module imports (var IO, var systemZone)
+
+initially imports (var IO, var systemZone) begin
+pervasive type TestRecord = record var value: SignedInt end TestRecord const
+seed: TestRecord := (21) function Copy(value: TestRecord) returns result:
+TestRecord = begin return (value) end Copy type TestOwner = module imports
+(seed, Copy) exports (var alias) var data: TestRecord := Copy(seed)
+bind var alias to data end TestOwner var owner: TestOwner owner.alias.value :=
+42 IO.WriteLn(Copy(owner.alias).value)
+end start
+
+end Main

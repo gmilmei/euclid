@@ -1,0 +1,4 @@
+type Main = module imports (var IO, var systemZone) initially imports (var IO, var systemZone) begin
+type TestPayload = SignedInt
+begin const seed: TestPayload := 11 const replacement: TestPayload := 31 begin var left,right: TestPayload := seed left := replacement IO.WriteLn(right) IO.WriteLn(left) end end
+end start end Main

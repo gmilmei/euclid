@@ -1,0 +1,23 @@
+{ Iterative Fibonacci: no exponential recursion, including for n = 42. }
+type Main = module
+    imports (var IO)
+
+    function Fib(n: Integer) returns result: SignedInt =
+    begin
+        var previous: SignedInt := 0
+        var current: SignedInt := 1
+        for step in 1 .. n loop
+            const next := previous + current
+            previous := current
+            current := next
+        end loop
+        return (previous)
+    end Fib
+
+    initially
+        imports (Fib, var IO)
+    begin
+        const n := 42
+        IO.WriteLn('fib(', n, ')=', Fib(n))
+    end start
+end Main

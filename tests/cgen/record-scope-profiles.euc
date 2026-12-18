@@ -1,0 +1,51 @@
+type Main = module
+    imports (var IO)
+    type TestSource(length: Integer) = module
+        exports (:=, =, var data, Read)
+        var data: array 1 .. length of SignedInt
+        function Read returns result: SignedInt = imports (data, length) begin
+            return (data(length))
+        end Read
+    end TestSource
+
+    function Create(length: Integer, seed: TestSource(length))
+        returns result: module
+            imports (seed)
+            exports (:=, Make, TestChild with (:=, =, Read))
+            type TestChild = module
+                imports (seed)
+                exports (:=, =, Read)
+                function Read returns result: SignedInt = imports (seed) begin
+                    return (seed.Read)
+                end Read
+            end TestChild
+            function Make returns result: record
+                var item: TestChild
+            end record = begin
+            end Make
+        end module = begin
+    end Create
+
+    initially imports (Create, TestSource, var IO) begin
+        var original: TestSource(2)
+        var other: TestSource(3)
+        original.data(1) := 0
+        original.data(2) := 42
+        other.data(1) := 0
+        other.data(2) := 0
+        other.data(3) := 63
+        begin
+            const first := Create(2, original).Make
+            const second := Create(3, other).Make
+            type TestPair = record
+                var left: first.ItsType
+                var right: second.ItsType
+            end TestPair
+            procedure Inspect(value: TestPair) = imports (var IO) begin
+                IO.WriteLn(value.left.item.Read, ' ', value.right.item.Read)
+            end Inspect
+            var pair: TestPair
+            Inspect(pair)
+        end
+    end start
+end Main

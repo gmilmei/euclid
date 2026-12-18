@@ -1,0 +1,30 @@
+type Main = module
+    imports (var IO)
+    type Vector(length: Integer) = array 1 .. length of SignedInt
+    function total(length: Integer) returns result: SignedInt =
+        imports (Vector)
+        begin
+            var values: Vector(length)
+            for index in 1 .. length loop
+                values(index) := index * 7
+            end loop
+            begin
+                const saved := values
+                if length > 0 then
+                    values(length) := 0
+                end if
+                values := saved
+                result := 0
+                for index in 1 .. length loop
+                    result := result + values(index)
+                end loop
+            end
+        end total
+    initially
+        imports (var IO, total)
+        begin
+            var requested: SignedInt
+            IO.Read(requested)
+            IO.WriteLn(total(requested))
+        end start
+end Main

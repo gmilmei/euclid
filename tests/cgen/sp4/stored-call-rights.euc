@@ -1,0 +1,11 @@
+type Main = module imports (var IO)
+
+var shared: SignedInt := 21
+type TestWriter = module imports (var shared) exports (Write, Read)
+procedure Write = imports (var shared) begin shared := 42 end Write
+function Read returns result: Boolean = imports (shared) begin return (shared = 42) end Read
+end TestWriter
+var writer: TestWriter
+procedure Call = imports (writer, var IO) begin type SavedWriter = writer.ItsType var fresh: SavedWriter { effect site } fresh.Write IO.WriteLn(fresh.Read, ' ', writer.Read) end Call
+initially imports (Call, var writer, var IO, var shared) begin Call end start
+end Main

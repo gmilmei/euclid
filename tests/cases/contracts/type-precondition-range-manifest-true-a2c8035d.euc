@@ -1,0 +1,7 @@
+type Main = module
+
+initially begin
+type TestValue = pre (true) 0 .. 10 var data: TestValue
+end start
+
+end Main

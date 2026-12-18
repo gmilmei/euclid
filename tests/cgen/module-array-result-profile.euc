@@ -1,0 +1,31 @@
+type TestCell(seed: Integer) = module
+    exports (:=, Read)
+    var number: SignedInt := seed
+    function Read returns result: SignedInt = imports (number) begin
+        return (number)
+    end Read
+end TestCell
+
+type TestHolder(seed, count: Integer) = module
+    imports (TestCell)
+    exports (:=, Row with (:=, IndexType with (=, last),
+        ComponentType with (:=, Read)))
+    var matrix: array 1 .. 2 of array 1 .. count of TestCell(seed)
+    type Row = matrix.ComponentType
+end TestHolder
+
+type Main = module
+    imports (TestHolder)
+    initially imports (TestHolder) begin
+        function Make(seed, count: Integer) returns result: TestHolder(seed, count) = begin
+        end Make
+        const owner := Make(42, 3)
+        function Create returns result: owner.Row = imports (owner) begin
+        end Create
+        const saved := Create
+        assert (saved.IndexType.last = 3)
+        assert (saved(3).Read = 42)
+        const again := Create
+        assert (again(3).Read = 42)
+    end start
+end Main

@@ -1,0 +1,7 @@
+type Main = module
+type TestR = 1 .. 3
+initially imports (TestR) begin
+var n: SignedInt := SignedInt.last const x := SignedInt.Succ(n)
+end start
+
+end Main

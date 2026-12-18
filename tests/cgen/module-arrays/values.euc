@@ -1,0 +1,67 @@
+type TestCell(seed: Integer) = module
+    exports (:=, =, Read, Write, TestSeed)
+    var data: array 1 .. 2 of SignedInt
+    function TestSeed returns r: SignedInt = imports (seed) begin
+        return (seed)
+    end TestSeed
+    function Read returns r: SignedInt = imports (data) begin
+        return (data(1) + data(2))
+    end Read
+    procedure Write(value: Integer) = imports (var data) begin
+        data(1) := value
+    end Write
+    initially imports (seed, var data) begin
+        data(1) := seed
+        data(2) := seed + 1
+    end start
+    invariant (data(1) >= 0 and data(2) > 0)
+end TestCell
+
+type Main = module
+    imports (TestCell, var IO)
+    type TestItem = TestCell(7)
+
+    function Make(n: Integer) returns r: array 1 .. n of TestItem =
+        imports (TestItem) begin
+        for i in 1 .. n loop
+            r(i).Write(i + 10)
+        end loop
+    end Make
+    function Relay(n: Integer) returns r: array 1 .. n of TestItem =
+        imports (TestItem, Make) begin
+        return (Make(n))
+    end Relay
+    function Sum(n: Integer, cells: array 1 .. n of TestItem)
+        returns r: SignedInt = begin
+        r := 0
+        for i in 1 .. n loop
+            r := r + cells(i).Read + cells(i).TestSeed
+        end loop
+    end Sum
+
+    initially imports (TestItem, Relay, Sum, var IO) begin
+        var input: SignedInt
+        IO.Read(input)
+        begin
+            const count := input
+            const produced := Relay(count)
+            const frozen := produced
+            var live, copy: array 1 .. count of TestItem
+            live := frozen
+            copy := live
+            begin
+                function Observe returns r: SignedInt =
+                    imports (frozen, count, Sum) begin
+                    return (Sum(count, frozen))
+                end Observe
+                const expected := Observe
+                if count > 0 then
+                    live(1).Write(42)
+                    assert (Sum(count, live) = expected + 31)
+                end if
+                assert (Sum(count, copy) = expected and Observe = expected)
+                IO.WriteLn(expected)
+            end
+        end
+    end start
+end Main

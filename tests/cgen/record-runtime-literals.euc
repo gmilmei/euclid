@@ -1,0 +1,55 @@
+type Main = module
+    imports (var IO)
+    const initial: array 1 .. 2 of SignedInt := (21, 42)
+    var data: array 1 .. 2 of SignedInt := initial
+    pervasive const frozen := data
+    type TestPoint(n: Integer) = record
+        const tag := n
+        var x: SignedInt
+    end TestPoint
+    type TestBox(n: Integer) = record
+        const values := frozen
+        var first: TestPoint(n)
+        var others: array 1 .. 2 of TestPoint(n)
+    end TestBox
+    function create(n: Integer) returns result: TestBox(n) =
+        imports (TestBox)
+        begin
+            if n = 21 then
+                const value: TestBox(n) := ((21, 42), (21, 42), ((21, 7), (21, 14)))
+                return (value)
+            elseif n = 0 then
+                const value: TestBox(n) := ((21, 42), (0, 42), ((0, 7), (0, 14)))
+                return (value)
+            else
+                const value: TestBox(n) := ((21, 42), (-7, 42), ((-7, 7), (-7, 14)))
+                return (value)
+            end if
+        end create
+    function measure(n: Integer, value: TestBox(n)) returns result: SignedInt =
+        begin
+            const saved := value
+            function read returns readResult: SignedInt =
+                imports (saved)
+                begin
+                    assert (saved.first.n = saved.first.tag)
+                    return (saved.values(2) + saved.first.x +
+                            saved.others(1).x + saved.others(2).x +
+                            saved.first.tag + saved.others(1).tag +
+                            saved.others(2).tag)
+                end read
+            return (read)
+        end measure
+    initially
+        imports (var IO, var data, create, measure)
+        begin
+            var input: SignedInt
+            IO.Read(input)
+            begin
+                const value := create(input)
+                const saved := value
+                data(2) := 7
+                IO.WriteLn(measure(input, saved))
+            end
+        end start
+end Main

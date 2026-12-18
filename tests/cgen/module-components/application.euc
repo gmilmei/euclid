@@ -1,0 +1,14 @@
+include TestPair from 'pair.euc'
+
+type Main = module
+    imports (TestPair)
+    initially imports (TestPair) begin
+        var first, second: TestPair
+        first.left.Add(21)
+        first.right.Add(21)
+        second.left.Add(35)
+        second.right.Add(49)
+        assert (first.Sum = 42)
+        assert (second.Sum = 84)
+    end start
+end Main

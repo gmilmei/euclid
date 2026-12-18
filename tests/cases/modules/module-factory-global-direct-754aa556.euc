@@ -1,0 +1,7 @@
+type TestOuter(k: Integer) = module exports (:=, TestInner with (:=, Read, total), var value) var value: SignedInt := k type TestInner(n: Integer) = module imports (k) exports (:=, Read, total) const total := k + n function Read returns result: SignedInt = imports (total) begin return (total) end Read end TestInner end TestOuter type Standalone(n: Integer) = module exports (:=, Read, total) const total := n function Read returns r: SignedInt = imports (total) begin return (total) end Read end Standalone type TestFactory = module imports (TestOuter) exports (Produce) function Produce(k: Integer) returns r: TestOuter(k) = begin end Produce end TestFactory type TestCarrier(m: Integer) = module imports (Standalone) exports (:=, TestSelected with (:=, Read, total)) type TestSelected(n: Integer) = Standalone(m + n) end TestCarrier type Maker = module imports (TestCarrier) exports (Produce) function Produce(m: Integer) returns r: TestCarrier(m) = begin end Produce end Maker type Envelope(p: Integer) = module imports (Maker) exports (:=, TestSelected with (:=, Read, total)) type TestSelected(n: Integer) = Maker.Produce(p).TestSelected(n) end Envelope type Main = module imports (Envelope)
+
+initially imports (Envelope) begin
+var input: SignedInt := 21 const k := input var owner: Envelope(k) var value: owner.TestSelected(2) assert (value.Read = 23)
+end start
+
+end Main

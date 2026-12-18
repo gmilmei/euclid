@@ -1,0 +1,38 @@
+type Main = module
+    imports (var IO)
+
+    type TestP(n: Integer) = record
+        var x, y: SignedInt
+    end TestP
+
+    type TestR(n: Integer) = record
+        const point: TestP(n) := (21, 42)
+    end TestR
+
+    type Bundle(n: Integer) = module
+        imports (TestR)
+        exports (:=, Read, var data)
+
+        var data: TestR(n)
+
+        function Read returns result: SignedInt = imports (data) begin
+            return (data.point.n)
+        end Read
+    end Bundle
+
+    function Build(n: Integer) returns result: Bundle(n) = begin
+    end Build
+
+    initially imports (Build, var IO) begin
+        var input: SignedInt
+        IO.Read(input)
+        begin
+            const n := input
+            const saved := Build(n)
+            var copy: saved.ItsType
+            IO.WriteLn(saved.Read)
+            IO.WriteLn(copy.Read)
+            IO.WriteLn(copy.data.point.y)
+        end
+    end start
+end Main

@@ -1,0 +1,7 @@
+type Main = module
+
+initially begin
+for i in 1 .. 3 loop i := 2 end loop
+end start
+
+end Main

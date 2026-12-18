@@ -1,0 +1,4 @@
+type Helper = module
+    exports (run)
+    procedure run = begin end run
+end Helper

@@ -1,0 +1,7 @@
+type Main = module imports (var IO)
+type TestR(n: Integer) = record var data: array 1 .. n of SignedInt var tail: Char end TestR procedure inspect(n: Integer, readonly first, second: TestR(n)) = begin assert (first.tail = second.tail) end inspect
+initially imports (var IO, TestR, inspect) begin
+var input: SignedInt := 0 const n := input var a: TestR(n) a.tail := $Ω begin var b: TestR(n) := a inspect(n, a, b) IO.WriteLn(b.tail) end
+end start
+
+end Main

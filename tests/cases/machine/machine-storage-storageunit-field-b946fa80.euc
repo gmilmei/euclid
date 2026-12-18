@@ -1,0 +1,7 @@
+type Main = machine dependent module
+type TestByte = machine dependent record var value(at 0 bits 0 .. 7): 0 .. 255 end TestByte converter AsUnit(TestByte) returns StorageUnit converter AsByte(StorageUnit) returns TestByte type TestR = machine dependent record var unit(at 0): StorageUnit end TestR
+initially imports (TestByte, AsUnit, AsByte, TestR) begin
+const input: TestByte := (213) var data: TestR data.unit := AsUnit(input) begin const saved := AsByte(data.unit) assert (saved.value = 213) end
+end start
+
+end Main

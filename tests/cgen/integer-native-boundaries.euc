@@ -1,0 +1,13 @@
+type Main = module
+    imports (var IO)
+    procedure Show(input: Integer) = imports (var IO) begin
+        const previous := input - 1
+        IO.WriteLn(previous)
+    end Show
+    initially imports (Show, var IO) begin
+        var raw: UnsignedInt := 0
+        Show(raw)
+        raw := SignedInt.last
+        Show(raw)
+    end start
+end Main

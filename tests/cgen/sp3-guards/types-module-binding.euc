@@ -1,0 +1,20 @@
+type Main = module imports (var IO)
+
+initially imports (var IO) begin
+pervasive type TestCell = module exports (:=, var number)
+  var number: SignedInt := 21
+end TestCell
+function Copy(value: TestCell) returns result: TestCell =
+  begin return (value) end Copy
+var seed: TestCell
+const snapshot := seed
+type TestOwner = module imports (snapshot, Copy) exports (var alias)
+  var data: TestCell := Copy(snapshot)
+  bind var alias to data
+end TestOwner
+var owner: TestOwner
+owner.alias.number := 42
+IO.WriteLn(Copy(owner.alias).number)
+end start
+
+end Main

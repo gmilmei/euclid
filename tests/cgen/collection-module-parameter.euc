@@ -1,0 +1,36 @@
+type TestData(k: Integer) = module exports (:=, Read, var width)
+  var width: SignedInt := k
+  function Read returns result: SignedInt =
+    imports (width) begin return (width) end Read
+end TestData
+type Main = module imports (TestData, var IO, var systemZone)
+initially imports (TestData, var IO, var systemZone) begin
+  procedure Run(data: TestData(parameter)) = imports (TestData, var IO, var systemZone) begin
+
+    function Width(n: Integer) returns result: SignedInt =
+      imports (data) begin return (n + data.Read) end Width
+    type Inner(k: Integer) = array 1 .. k of SignedInt
+    type TestAlias(n: Integer) = Inner(Width(n))
+    type TestDirect(n: Integer) = array 1 .. Width(n) of SignedInt
+    procedure Allocate(var objects: checkable collection of TestAlias(unknown),
+                       var p: ^objects) = imports (var systemZone) begin
+      objects.New(p, 2)
+      begin var index: SignedInt := 1
+        loop
+          if index > p^.IndexType.last then exit end if
+          p^(index) := 0 index := index + 1
+        end loop
+        p^(index - 1) := 42
+      end
+    end Allocate
+    var cells: checkable collection of TestDirect(unknown)
+    var p: ^cells := cells.nil
+    
+    Allocate(cells, p)
+    begin const saved := p^ cells.Free(p)
+      IO.WriteLn(saved.IndexType.last, ' ', saved.n, ' ',
+                 saved(saved.IndexType.last))
+    end
+  end Run
+  var first: TestData(3) var second: TestData(4) Run(first) Run(second)
+end start end Main

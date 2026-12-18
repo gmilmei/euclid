@@ -1,0 +1,12 @@
+include TestCounter from 'counter.euc'
+
+type Main = module
+    imports (TestCounter)
+    initially imports (TestCounter) begin
+        var first, second: TestCounter
+        first.Add(20)
+        second.Add(41)
+        assert (first.Read = 21)
+        assert (second.Read = 42)
+    end start
+end Main

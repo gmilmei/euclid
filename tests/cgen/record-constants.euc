@@ -1,0 +1,33 @@
+type Main = module
+    imports (var IO)
+    type TestPoint = record
+        var x, y: SignedInt
+    end TestPoint
+    type Templates = record
+        const points: array 1 .. 2 of TestPoint := ((1, 2), (21, 42))
+        const label := 'Point'
+    end Templates
+    type Group = record
+        var points: array 1 .. 2 of TestPoint := Templates.points
+    end Group
+    function create(length: Integer) returns createResult: array 1 .. length of Group =
+        begin
+        end create
+    initially
+        imports (var IO, Group, Templates, create)
+        begin
+            var requested: SignedInt
+            IO.Read(requested)
+            begin
+                const length := requested
+                var groups: array 1 .. length of Group := create(length)
+                for i in groups.IndexType loop
+                    groups(i).points(2).y := groups(i).points(2).y + i
+                    assert (Templates.points(2).y = 42)
+                    if i > 1 then IO.Write(' ') end if
+                    IO.Write(Templates.label, ':', groups(i).points(2).y)
+                end loop
+                IO.WriteLn
+            end
+        end start
+end Main

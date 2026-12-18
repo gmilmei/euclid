@@ -1,0 +1,34 @@
+include Parent from 'parent.euc'
+
+type Runner = module
+    imports (Parent, var IO)
+
+    function Make(n: Integer) returns result: SignedInt = imports (Parent) begin
+        var instance: Parent
+        instance.Set(n)
+        instance.child.local := n
+        return (instance.Sum)
+    end Make
+
+    initially imports (Make, Parent, var IO) begin
+        begin
+            const first := Make(21)
+            assert (first = 85)
+            IO.WriteLn(first)
+        end
+        begin
+            const second := Make(42)
+            assert (second = 169)
+            IO.WriteLn(second)
+        end
+        loop begin
+            var instance: Parent
+            instance.Set(7)
+            instance.child.local := 7
+            exit
+        end end loop
+        IO.WriteLn('done')
+    end start
+end Runner
+
+type Main = Runner

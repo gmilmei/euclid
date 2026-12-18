@@ -1,0 +1,20 @@
+type Main = module
+    imports (var IO)
+    procedure setAnswer(var target: SignedInt) =
+        begin
+            bind var answer to target
+            answer := 42
+        end setAnswer
+    initially
+        imports (var IO, setAnswer)
+        begin
+            var value: SignedInt
+            bind var writable to value
+            setAnswer(writable)
+            begin
+                bind readonly view to writable
+                assert (view = 42)
+                IO.WriteLn(view)
+            end
+        end start
+end Main

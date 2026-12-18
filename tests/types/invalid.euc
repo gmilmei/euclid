@@ -1,0 +1,7 @@
+type Application = module
+    procedure run =
+        begin
+            var count: SignedInt
+            count := true
+        end run
+end Application

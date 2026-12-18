@@ -1,0 +1,24 @@
+type Main = module imports (var IO, var systemZone)
+initially imports (var IO, var systemZone) begin
+  procedure Run(count: Integer) = imports (var IO, var systemZone) begin
+    type TestLibrary = module exports (TestRange with (first, last, Succ, Ord))
+      type TestRange = 0 .. 9
+    end TestLibrary
+    type TestBase(extent: Integer) = record var value: SignedInt := extent end TestBase
+    type TestAlias(n: 0 .. 8) = TestBase(TestLibrary.TestRange.Ord(TestLibrary.TestRange.Succ(n)))
+    type TestDirect(n: 0 .. 8) = record var value: SignedInt := TestLibrary.TestRange.Ord(TestLibrary.TestRange.Succ(n)) end TestDirect
+    procedure Allocate(var objects: checkable collection of TestDirect(unknown),
+                       var pointer: ^objects, requested: Integer) =
+      imports (var systemZone) begin
+      objects.New(pointer, requested)
+
+    end Allocate
+    var cells: checkable collection of TestAlias(unknown)
+    var pointer: ^cells := cells.nil
+    Allocate(cells, pointer, 2)
+    begin const saved := pointer^ cells.Free(pointer)
+      IO.WriteLn(saved.value, ' ', saved.n)
+    end
+  end Run
+  Run(3) Run(9) Run(3)
+end start end Main

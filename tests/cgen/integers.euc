@@ -1,0 +1,15 @@
+type Main = module
+    imports (var IO)
+    const limit: Integer := 255
+    type TestSmall = 0 .. limit
+    initially
+        imports (var IO, TestSmall)
+        begin
+            var count: TestSmall := 254
+            var word: UnsignedInt := UnsignedInt.last
+            const saved: Integer := word
+            count := count + 1
+            word := 0
+            IO.WriteLn(count, ' ', saved)
+        end start
+end Main

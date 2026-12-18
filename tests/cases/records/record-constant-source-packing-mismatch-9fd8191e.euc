@@ -1,0 +1,7 @@
+type Main = module
+
+initially begin
+var requested: SignedInt := 2 const n := requested const seed: packed array 1 .. n of SignedInt := (21, 42) type TestR = record const data: array 1 .. 2 of SignedInt := seed end TestR var a: TestR
+end start
+
+end Main

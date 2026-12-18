@@ -1,0 +1,59 @@
+type Main = module
+    imports (var IO)
+    type TestRow(seed: Integer) = record
+        const tag := seed
+        var value: SignedInt
+    end TestRow
+    type TestTable(count, seed: Integer) = record
+        const tag := seed
+        var rows: array 1 .. count of TestRow(seed)
+        var matrix: array 1 .. count of array -1 .. 0 of SignedInt
+        var text: String(count)
+    end TestTable
+    function create(count, seed: Integer) returns result: TestTable(count, seed) =
+        imports (TestTable)
+        begin
+            if seed = 21 then
+                const value: TestTable(count, seed) :=
+                    (21, ((21, 7), (21, 14)), ((1, 2), (3, 42)), 'ΩZ')
+                return (value)
+            elseif seed = 0 then
+                const value: TestTable(count, seed) :=
+                    (0, ((0, 7), (0, 14)), ((1, 2), (3, 42)), 'ΩZ')
+                return (value)
+            else
+                const value: TestTable(count, seed) :=
+                    (-7, ((-7, 7), (-7, 14)), ((1, 2), (3, 42)), 'ΩZ')
+                return (value)
+            end if
+        end create
+    function measure(count, seed: Integer, value: TestTable(count, seed))
+        returns result: SignedInt =
+        begin
+            const saved := value
+            function read returns readResult: SignedInt =
+                imports (saved)
+                begin
+                    assert (saved.text(1) = $Ω)
+                    assert (saved.rows(2).seed = saved.seed)
+                    return (saved.tag + saved.rows(1).value +
+                            saved.rows(2).value + saved.matrix(2)(0) +
+                            saved.text.length)
+                end read
+            return (read)
+        end measure
+    initially
+        imports (var IO, TestTable, create, measure)
+        begin
+            var input: SignedInt
+            IO.Read(input)
+            begin
+                const seed := input
+                const saved := create(2, seed)
+                var copy: TestTable(2, seed) := saved
+                copy.rows(1).value := 100
+                assert (copy not = saved)
+                IO.WriteLn(measure(2, input, saved))
+            end
+        end start
+end Main

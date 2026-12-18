@@ -1,0 +1,87 @@
+type Main = module
+    imports (var IO)
+    function calculate(seed: Integer) returns result: SignedInt =
+        begin
+            type TestTemplate = record
+                var empty: array 1 .. 0 of Char
+                var value: SignedInt
+            end TestTemplate
+            type TestP = record
+                const tag := seed
+                const enabled := seed >= 0
+                const template: TestTemplate := ((), 42)
+                var value: SignedInt := 42
+            end TestP
+            type TestQ = record
+                const tag := seed * 1
+                const enabled := not (seed < 0)
+                const template: TestTemplate := ((), 42)
+                var value: SignedInt := 42
+            end TestQ
+            type PacketP = record
+                var empty: array 1 .. 0 of Char
+                var items: array 1 .. 2 of TestP
+                var tail: SignedInt := seed
+            end PacketP
+            type PacketQ = record
+                var empty: array 1 .. 0 of Char
+                var items: array 1 .. 2 of TestQ
+                var tail: SignedInt := seed
+            end PacketQ
+            function create returns createResult: PacketQ =
+                begin
+                end create
+            procedure transfer(var destination: PacketP, readonly source: PacketQ) =
+                begin
+                    destination := source
+                    assert (destination = source)
+                    destination.items(1).value := source.items(2).value * 2
+                end transfer
+            function mirror(value: PacketP) returns mirrorResult: PacketQ =
+                begin
+                    mirrorResult := value
+                end mirror
+            const original := create
+            var first: PacketP := original
+            var second: PacketQ := original
+            var requested: SignedInt := 2
+            const count := requested
+            var packets: array 1 .. count of PacketP
+            procedure touch =
+                imports (var first, second, transfer)
+                begin
+                    transfer(first, second)
+                end touch
+            function measure(value: PacketP) returns measureResult: SignedInt =
+                imports (original)
+                begin
+                    assert (value.items(1).tag = original.items(2).tag)
+                    return (value.items(1).value + value.tail)
+                end measure
+            touch
+            begin
+                bind var selected to first.items(1)
+                assert (selected.value = 84)
+            end
+            assert (original.items(1).value = 42)
+            assert (first not = second)
+            packets(1) := first
+            packets(2) := second
+            begin
+                const saved := packets
+                const returned := mirror(first)
+                packets(1).items(1).value := 0
+                assert (saved(1).items(1).value = 84)
+                assert (returned.items(1).value = 84)
+                assert (returned.items(1).template.value = 42)
+                return (measure(first) + measure(second))
+            end
+        end calculate
+    initially
+        imports (var IO, calculate)
+        begin
+            var input: SignedInt
+            IO.Read(input)
+            IO.WriteLn(calculate(input))
+        end start
+end Main

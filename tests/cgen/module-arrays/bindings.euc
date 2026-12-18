@@ -1,0 +1,42 @@
+type TestCell(n: Integer) = module
+    exports (:=, var data)
+    var data: array 1 .. n of SignedInt
+    initially imports (var data) begin
+        data(1) := 21
+        data(2) := 42
+    end start
+end TestCell
+
+type TestHolder(n: Integer) = module
+    imports (TestCell)
+    exports (:=, var cells, var index, var alias, TestItem with (:=, var data))
+    type TestItem = TestCell(n)
+    var cells: array 1 .. 2 of TestItem
+    var index: SignedInt := 1
+    bind var alias to cells(2).data(index)
+end TestHolder
+
+type Main = module
+    imports (TestHolder)
+    initially imports (TestHolder) begin
+        var input: SignedInt := 2
+        const n := input
+        var source: TestHolder(n)
+        var sources: array 1 .. 20 of TestHolder(n)
+        source.index := 2
+        sources(20).index := 2
+        begin
+            const saved := source
+            const snapshots := sources
+            source.alias := 0
+            source.cells(2).data(2) := 0
+            sources(20).alias := 0
+            sources(20).cells(2).data(2) := 0
+            assert (saved.index = 2 and saved.alias = 21)
+            assert (saved.cells(2).data(1) = 21)
+            assert (saved.cells(2).data(2) = 42)
+            assert (snapshots(20).index = 2 and snapshots(20).alias = 21)
+            assert (snapshots(20).cells(2).data(2) = 42)
+        end
+    end start
+end Main

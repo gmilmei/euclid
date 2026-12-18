@@ -1,0 +1,21 @@
+{ Sieve of Eratosthenes. Set values can span more than one native word. }
+type Main = module
+    imports (var IO)
+
+    type Candidates = set of 2 .. 100
+
+    initially
+        imports (Candidates, var IO)
+    begin
+        var remaining: Candidates := Candidates(all)
+        for candidate in 2 .. 100 loop
+            if candidate in remaining then
+                IO.Write(candidate, ' ')
+                for multiplier in 2 .. (100 div candidate) loop
+                    remaining := remaining - Candidates(candidate * multiplier)
+                end loop
+            end if
+        end loop
+        IO.WriteLn
+    end start
+end Main

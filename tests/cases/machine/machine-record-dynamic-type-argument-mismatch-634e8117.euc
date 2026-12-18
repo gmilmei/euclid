@@ -1,0 +1,7 @@
+type Main = machine dependent module
+type TestByte = machine dependent record var value(at 0 bits 0 .. 7): 0 .. 63 end TestByte function read(a: TestByte) returns result: SignedInt = begin return (a.value) end read function outer(last: Integer) returns result: SignedInt = imports (read) begin type TestLocal = machine dependent record var value(at 0 bits 0 .. last): 0 .. 63 end TestLocal var a: TestLocal a.value := 42 return (read(a)) end outer
+initially imports (outer) begin
+assert (outer(6) = 42)
+end start
+
+end Main

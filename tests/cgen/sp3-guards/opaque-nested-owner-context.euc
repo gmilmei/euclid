@@ -1,0 +1,26 @@
+type Main = module imports (var IO)
+
+initially imports (var IO) begin
+type TestOuter(seed: SignedInt) = module
+  exports (:=, TestMiddle with (:=, TestChild with (:=, =, Read)))
+  type TestMiddle(offset: SignedInt) = module imports (seed)
+    exports (:=, TestChild with (:=, =, Read))
+    type TestChild = module imports (seed, offset) exports (:=, =, Read)
+      function Read returns result: SignedInt = imports (seed, offset)
+        begin return (seed + offset) end Read
+    end TestChild
+  end TestMiddle
+end TestOuter
+function Create(number: SignedInt) returns result: TestOuter(number) =
+  begin end Create
+var input: SignedInt := 40
+const leftOwner := Create(input)
+const rightOwner := Create(input)
+var leftMiddle: leftOwner.TestMiddle(2)
+var rightMiddle: rightOwner.TestMiddle(2)
+var left: leftMiddle.TestChild
+var right: rightMiddle.TestChild
+IO.WriteLn(left = right)
+end start
+
+end Main

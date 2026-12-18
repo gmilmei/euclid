@@ -1,0 +1,87 @@
+type Main = module imports (var IO)
+  procedure Observe(readonly stream: IO.TextFile, var state: IO.Status,
+                    var opened: Boolean) = imports (IO) begin
+    stream.IsOpen(opened, state)
+  end Observe
+  procedure EarlyClose = imports (IO) begin
+    var stream: IO.TextFile
+    var state: IO.Status
+    stream.OpenWrite('early.txt', state)
+    assert (state.kind = IO.Ok)
+    return
+  end EarlyClose
+initially imports (var IO, Observe, EarlyClose) begin
+  var output: IO.TextFile
+  var binary: IO.BinaryFile
+  var state, saved: IO.Status
+  var opened, ended: Boolean := false
+  var path: String(3)
+  Observe(output, state, opened)
+  assert (not opened and state.kind = IO.Ok)
+  output.Flush(state)
+  assert (state.kind = IO.NotOpen)
+  saved := state
+  output.OpenRead('missing.txt', state)
+  assert (state.kind = IO.HostError and state.hostError not = 0)
+  output.OpenWrite('résultat.txt', state)
+  assert (state.kind = IO.Ok and state.hostError = 0)
+  assert (saved.kind = IO.NotOpen)
+  output.OpenRead('input.txt', state)
+  assert (state.kind = IO.AlreadyOpen)
+  Observe(output, state, opened)
+  assert (opened and state.kind = IO.Ok)
+  ended := true
+  output.Eof(ended, state)
+  assert (ended and state.kind = IO.WrongMode)
+  output.Flush(state)
+  assert (state.kind = IO.Ok)
+  output.Close(state)
+  assert (state.kind = IO.Ok)
+  output.Close(state)
+  assert (state.kind = IO.Ok)
+  output.OpenRead('input.txt', state)
+  assert (state.kind = IO.Ok)
+  output.Eof(ended, state)
+  assert (not ended and state.kind = IO.Ok)
+  output.Eoln(ended, state)
+  assert (ended and state.kind = IO.Ok)
+  output.Eof(ended, state)
+  assert (not ended and state.kind = IO.Ok)
+  output.Flush(state)
+  assert (state.kind = IO.WrongMode)
+  output.Close(state)
+  output.OpenAppend('résultat.txt', state)
+  assert (state.kind = IO.Ok)
+  output.Close(state)
+  binary.OpenRead('empty.bin', state)
+  assert (state.kind = IO.Ok)
+  binary.Eof(ended, state)
+  assert (ended and state.kind = IO.Ok)
+  binary.Close(state)
+  binary.OpenWrite('out.bin', state)
+  assert (state.kind = IO.Ok)
+  binary.Flush(state)
+  assert (state.kind = IO.Ok)
+  binary.Close(state)
+  path(1) := $a
+  path(2) := Chr(0)
+  path(3) := $b
+  output.OpenWrite(path, state)
+  assert (state.kind = IO.InvalidName)
+  Observe(output, state, opened)
+  assert (not opened and state.kind = IO.Ok)
+  EarlyClose
+  begin
+    var streams: array 1 .. 2 of IO.TextFile
+    streams(1).OpenWrite('array.txt', state)
+    assert (state.kind = IO.Ok)
+  end
+  begin
+    var wrapped: record var stream: IO.BinaryFile end record
+    wrapped.stream.OpenWrite('record.bin', state)
+    assert (state.kind = IO.Ok)
+  end
+  IO.Flush(state)
+  assert (state.kind = IO.Ok)
+  IO.WriteLn('file lifecycle passed')
+end start end Main

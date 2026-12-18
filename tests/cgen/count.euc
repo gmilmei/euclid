@@ -1,0 +1,20 @@
+type Main = module
+    imports (var IO)
+    initially
+        imports (var IO)
+        begin
+            var lines, characters: SignedInt := 0
+            var character: Char
+            loop
+                exit when IO.Eof
+                loop
+                    exit when IO.Eoln
+                    IO.Read(character)
+                    characters := characters + 1
+                end loop
+                if not IO.Eof then IO.ReadLn end if
+                lines := lines + 1
+            end loop
+            IO.WriteLn(lines, ' lines, ', characters, ' characters')
+        end start
+end Main

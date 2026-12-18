@@ -1,0 +1,57 @@
+type Main = module
+    imports (var IO)
+
+    type TestP(m: Integer) = record
+        var x: SignedInt
+    end TestP
+    type TestV(n: Integer) = array 1 .. 2 of TestP(n)
+    type TestAlias(k: Integer) = TestV(k + 1)
+
+    function Token(value: Integer) returns result: SignedInt = begin
+        return (value + 1)
+    end Token
+
+    function Make(seed: Integer) returns r: TestAlias(Token(seed)) =
+        imports (TestAlias, Token) begin
+        r(1).x := 21
+        r(2).x := 42
+    end Make
+
+    function TestDynamic(seed: Integer)
+        returns r: array 1 .. Token(seed) of SignedInt = imports (Token) begin
+        for i in r.IndexType loop
+            r(i) := i
+        end loop
+    end TestDynamic
+
+    initially imports (TestP, TestV, TestAlias, Make, TestDynamic, var IO) begin
+        var input: SignedInt
+        IO.Read(input)
+        begin
+            const n := input
+            const a := Make(n)
+            const dynamic := TestDynamic(n)
+            type TestHolder = record
+                const values := Make(n)
+            end TestHolder
+            var holder: TestHolder
+
+            function Read returns result: SignedInt = imports (a) begin
+                return (a(2).m + a(2).x)
+            end Read
+            function ReadHolder returns result: SignedInt = imports (holder) begin
+                return (holder.values(2).m)
+            end ReadHolder
+
+            assert (a.k = n + 1 and a.n = n + 2 and a(2).m = n + 2)
+            assert (Read = n + 44 and ReadHolder = n + 2)
+            if n >= 0 then
+                assert (dynamic(n + 1) = n + 1)
+            else
+                assert (dynamic.size = 0)
+            end if
+            IO.WriteLn(a.k, ' ', a(2).m, ' ', Read, ' ', ReadHolder,
+                       ' ', dynamic.size)
+        end
+    end start
+end Main

@@ -1,0 +1,7 @@
+type Main = module imports (var IO)
+
+initially imports (var IO) begin
+type TestRange = 0 .. 9 type TestBase(extent: Integer) = array 1 .. extent of SignedInt type TestAlias(n: Integer) = TestBase(TestRange.Succ(n)) type TestDirect(n: Integer) = array 1 .. TestRange.Pred(n) of SignedInt procedure Inspect(var objects: collection of TestDirect(unknown)) = begin end Inspect var cells: collection of TestAlias(unknown) Inspect(cells)
+end start
+
+end Main

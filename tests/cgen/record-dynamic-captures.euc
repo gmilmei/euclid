@@ -1,0 +1,62 @@
+type Main = module
+    imports (var IO)
+    type TestRow(seed: Integer) = record
+        const tag := seed
+        var value: SignedInt := tag * 2
+    end TestRow
+    type TestTable(count, seed: Integer) = record
+        const tag := seed
+        var rows: array 1 .. count of TestRow(seed)
+        var matrix: array 1 .. count of array -1 .. 1 of SignedInt
+    end TestTable
+    function create(count, seed: Integer) returns result: TestTable(count, seed) =
+        begin
+            for i in result.matrix.IndexType loop
+                for j in result.matrix(i).IndexType loop
+                    result.matrix(i)(j) := i * 10 + j
+                end loop
+            end loop
+        end create
+    function calculate(count, seed: Integer) returns result: SignedInt =
+        imports (TestTable, create)
+        begin
+            var value: TestTable(count, seed) := create(count, seed)
+            const saved := value
+            function sum returns sumResult: SignedInt =
+                imports (value, saved)
+                begin
+                    var total: SignedInt := value.tag + saved.tag
+                    assert (value.count = saved.count)
+                    assert (value.seed = saved.seed)
+                    for i in saved.rows.IndexType loop
+                        total := total + saved.rows(i).value +
+                                 value.rows(i).value + saved.matrix(i)(1) +
+                                 value.matrix(i)(1)
+                    end loop
+                    return (total)
+                end sum
+            begin
+                bind var rows to value.rows
+                procedure change =
+                    imports (var rows)
+                    begin
+                        rows(1).value := 7
+                    end change
+                procedure update =
+                    imports (var rows, change)
+                    begin
+                        change
+                    end update
+                update
+            end
+            assert (value not = saved)
+            return (sum)
+        end calculate
+    initially
+        imports (var IO, calculate)
+        begin
+            var seed: SignedInt
+            IO.Read(seed)
+            IO.WriteLn(calculate(2, seed))
+        end start
+end Main

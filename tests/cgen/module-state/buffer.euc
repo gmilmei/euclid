@@ -1,0 +1,36 @@
+type TestBuffer = machine dependent module
+    imports (var IO)
+    exports (Fill, Sum, TestRow with (var values), var row)
+
+    function Length returns result: SignedInt = begin return (2) end Length
+    const count := Length
+    type TestRow = record var values: array 1 .. count of SignedInt end TestRow
+    type Nibbles = machine dependent record
+        var low(at 0 bits 0 .. 3): 0 .. 15
+        var high(at 0 bits 4 .. 7): 0 .. 15
+    end Nibbles
+    var row: TestRow
+    var packedData: Nibbles
+
+    procedure Fill(value: Integer) = imports (var row, var packedData) begin
+        row.values(1) := value
+        row.values(2) := value + 1
+        packedData.low := 6
+        packedData.high := 7
+    end Fill
+
+    function Sum returns result: SignedInt = imports (row, packedData) begin
+        return (row.values(1) + row.values(2) + packedData.low + packedData.high)
+    end Sum
+
+    initially imports (var row, var packedData) begin
+        row.values(1) := 0
+        row.values(2) := 0
+        packedData.low := 0
+        packedData.high := 0
+    end start
+
+    invariant (row.values(1) <= row.values(2) and packedData.low <= packedData.high)
+
+    finally imports (Sum, var IO) begin IO.WriteLn(Sum) end finish
+end TestBuffer

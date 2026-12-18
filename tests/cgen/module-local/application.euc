@@ -1,0 +1,9 @@
+include Maker from 'maker.euc'
+
+type Main = module
+    imports (Maker)
+    initially imports (Maker) begin
+        Maker.Show(2)
+        Maker.Show(3)
+    end start
+end Main

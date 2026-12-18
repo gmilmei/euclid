@@ -1,0 +1,7 @@
+type Main = module imports (var systemZone)
+
+initially imports (var systemZone) begin
+checked var first,second: collection of SignedInt var p: ^first := first.nil var q: ^second := second.nil p := q
+end start
+
+end Main

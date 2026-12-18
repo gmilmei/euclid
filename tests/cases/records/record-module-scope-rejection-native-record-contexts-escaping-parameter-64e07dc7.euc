@@ -1,0 +1,7 @@
+type Main = module
+
+initially begin
+function Create(seed: Integer) returns result: record var item: module imports (seed) exports (:=, =, var data, Read) var data: SignedInt := seed function Read returns result: SignedInt = imports (data) begin return (data) end Read end module end record = begin end Create const saved := Create(21) var fresh: saved.ItsType assert (saved.item.Read = 21 and fresh.item.Read = 21)
+end start
+
+end Main

@@ -1,0 +1,5 @@
+type TestBox(n: Integer) = module
+    exports (:=, var value)
+
+    var value: 1 .. n := 1
+end TestBox

@@ -1,0 +1,2 @@
+machine-runtime.euc:4:5: error: machine record fields overlap at 'last'
+machine-runtime.euc:3:5: note: record field is declared here

@@ -1,0 +1,13 @@
+type Main = module imports (var IO)
+    type TestR = record
+        const data: array 1 .. 2 of SignedInt := (21, 21)
+        var marker: SignedInt := 0
+    end TestR
+    function Read(value: TestR) returns r: SignedInt = begin
+        return (value.data(1) + value.data(2) + value.marker)
+    end Read
+    initially imports (TestR, Read, var IO) begin
+        var value: TestR
+        IO.WriteLn(Read(value))
+    end start
+end Main

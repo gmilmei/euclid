@@ -1,0 +1,17 @@
+type Main = module imports (var IO)
+ type TestNumbers = array 1 .. 2 of SignedInt
+ const seed: TestNumbers := (11, 22)
+ var values: TestNumbers := seed
+ initially imports (var values, var IO) begin
+  var firstIndex: SignedInt := 1
+  var secondIndex: SignedInt := 1
+  begin
+  bind (var first to values(1), var second to values(1))
+  procedure Touch = imports (var first, var second) begin
+   first := 42 second := 43
+  end Touch
+  Touch
+  end
+  IO.WriteLn(values(1), ' ', values(2))
+ end start
+end Main

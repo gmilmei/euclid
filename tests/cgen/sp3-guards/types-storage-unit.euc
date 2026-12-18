@@ -1,0 +1,10 @@
+type Main = module imports (var IO, var systemZone)
+
+initially imports (var IO, var systemZone) begin
+procedure Touch(var value: StorageUnit) = begin end Touch var localUnit:
+StorageUnit type TestOwner = module exports (var alias) var data:
+StorageUnit bind var alias to data end TestOwner var owner: TestOwner
+Touch(localUnit) Touch(owner.alias) IO.WriteLn(42)
+end start
+
+end Main

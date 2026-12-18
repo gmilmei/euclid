@@ -1,0 +1,11 @@
+type Main = module imports (var IO, var systemZone)
+
+initially imports (var IO, var systemZone) begin
+procedure Fill(var pool: collection of SignedInt, var pointer: ^pool) =
+imports (var systemZone) begin pool.New(pointer) pointer^ := 42 end Fill var
+pool: collection of SignedInt var pointer: ^pool := pool.nil
+Fill(pool,pointer) IO.WriteLn(pointer^) begin not checked pool.Free(pointer)
+end
+end start
+
+end Main

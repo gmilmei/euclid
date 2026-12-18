@@ -1,0 +1,38 @@
+type TestCell(seed: Integer) = module
+  exports (:=, TestSeed, TestShift, Check, Make, MakeArray, TestInner with (:=, Read), Read, var value)
+  function TestSeed returns r: SignedInt = imports (seed)
+  begin return (seed) end TestSeed
+  function TestShift(n: Integer) returns r: SignedInt = imports (seed)
+  begin return (seed + n) end TestShift
+  procedure Check(n: Integer) = imports (seed)
+  begin assert (n = seed) end Check
+  type TestInner(n: Integer) = module imports (seed) exports (:=, Read)
+    var value: SignedInt := seed + n
+    function Read returns r: SignedInt = imports (value)
+    begin return (value) end Read
+  end TestInner
+  function Make(n: Integer) returns r: TestInner(n) = imports (seed)
+  begin end Make
+  function MakeArray(n: Integer) returns r: array 1 .. n of SignedInt = imports (seed)
+  begin for i in r.IndexType loop r(i) := seed + i end loop end MakeArray
+  var value: SignedInt := seed
+  function Read returns r: SignedInt = imports (value)
+  begin return (value) end Read
+end TestCell
+
+type Main = module imports (TestCell, var IO)
+initially imports (TestCell, var IO)
+begin
+  function Build(seed, rows, cols: Integer)
+    returns r: array 1 .. rows of array 1 .. cols of TestCell(seed) = begin end Build
+  const saved := Build(42, 2, 3)
+  const empty := Build(27, 0, 3)
+  type Element = saved.ComponentType.ComponentType
+  var child: Element.TestInner(3)
+  const numbers := empty.ComponentType.ComponentType.MakeArray(3)
+  assert (saved.ComponentType.ComponentType.TestSeed = 42 and Element.TestShift(3) = 45)
+  assert (child.Read = 45 and numbers(3) = 30)
+  empty.ComponentType.ComponentType.Check(27)
+  IO.WriteLn(child.Read)
+end start
+end Main

@@ -1,0 +1,16 @@
+include TestPool from 'pool.euc'
+
+type TestOwner = module
+    imports (TestPool, var systemZone, var IO)
+    var pool: TestPool
+    var pointer: pool.TestLink := pool.cells.nil
+
+    initially imports (var pool, var pointer, var systemZone) begin
+        pool.Make(pointer, 42)
+    end start
+
+    finally imports (pointer, var IO) begin
+        assert (pointer^.refCount = 1)
+        IO.WriteLn(pointer^)
+    end finish
+end TestOwner

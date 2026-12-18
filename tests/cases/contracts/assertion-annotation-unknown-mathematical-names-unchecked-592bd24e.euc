@@ -1,0 +1,7 @@
+type TestBox = module exports (Read, :=, var value) var value: SignedInt := 42 function Read returns result: SignedInt = imports (value) begin return (value) end Read  abstraction function Model returns result: MathematicalValue = begin return (UndefinedFunction(unknownValue)) end Model invariant (value >= 0) end TestBox type Main = module imports (TestBox)
+
+initially imports (TestBox) begin
+var box: TestBox assert (box.Read = 42)
+end start
+
+end Main

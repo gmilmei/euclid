@@ -1,0 +1,28 @@
+type Store(n: Integer) = machine dependent module
+    exports (:=, Keep, TestSeed, Read, TestTarget with (:=),
+             TestSource with (:=))
+
+    function Token(value: Integer) returns r: SignedInt = begin
+        return (value + 1)
+    end Token
+
+    type TestV(m: Integer) = array n .. n + 1 of SignedInt
+    type TestBox(width: Integer) = record
+        var data: TestV(width)
+    end TestBox
+    type TestAlias(k: Integer) = TestBox(k + 1)
+    type TestSource = TestBox(1)
+    type TestTarget = TestAlias(Token(n))
+    converter Keep(TestSource) returns TestTarget
+
+    function TestSeed returns r: TestSource = imports (n) begin
+        r.data(n) := 21
+        r.data(n + 1) := 42
+    end TestSeed
+
+    function Read(value: TestTarget) returns r: SignedInt = imports (n) begin
+        assert (value.data(n) = 21 and value.data(n + 1) = 42)
+        return (value.k + value.width + value.data.m + value.data(n + 1))
+    end Read
+end Store
+

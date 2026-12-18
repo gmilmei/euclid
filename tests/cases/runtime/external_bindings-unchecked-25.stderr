@@ -1,0 +1,2 @@
+binding "é.euc:17:9: error: external binding 'alias': descriptor storage is too small
+binding "é.euc:4:7: note: binding is declared here

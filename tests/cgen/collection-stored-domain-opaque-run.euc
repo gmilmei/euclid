@@ -1,0 +1,30 @@
+type Main = module imports (var IO, var systemZone)
+initially imports (var IO, var systemZone) begin
+  procedure Run(count: Integer) = imports (var IO, var systemZone) begin
+    type TestLibrary = module imports (count)
+      exports (TestIndex with (:=, =, first, last, Succ, Ord))
+      type TestIndex = 0 .. 9
+    end TestLibrary
+    type TestSeed = record var value: TestLibrary.TestIndex end TestSeed
+    type TestBase(extent: TestLibrary.TestIndex, original: TestSeed) =
+      array false .. (extent = original.value) of SignedInt
+    type TestAlias(seed: TestSeed) = TestBase(seed.value, seed)
+    type TestDirect(seed: TestSeed) = array false .. (seed.value = seed.value) of SignedInt
+    procedure Allocate(var objects: checkable collection of TestDirect(unknown),
+                       var pointer: ^objects, seed: TestSeed) =
+      imports (var systemZone) begin
+      objects.New(pointer, seed) pointer^(false) := 0 pointer^(true) := 42
+    end Allocate
+    var source: TestSeed
+    var cells: checkable collection of TestAlias(unknown)
+    var pointer: ^cells := cells.nil
+    source.value := TestLibrary.TestIndex.first
+    Allocate(cells, pointer, source)
+    source.value := TestLibrary.TestIndex.Succ(source.value)
+    begin const saved := pointer^ cells.Free(pointer)
+      IO.WriteLn(saved(true), ' ', TestLibrary.TestIndex.Ord(saved.extent), ' ',
+                 TestLibrary.TestIndex.Ord(TestLibrary.TestIndex.last))
+    end
+  end Run
+  Run(2) Run(3) Run(2)
+end start end Main

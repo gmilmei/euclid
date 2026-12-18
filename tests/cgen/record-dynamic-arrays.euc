@@ -1,0 +1,84 @@
+type Main = module
+    imports (var IO)
+    type TestRow(seed: Integer) = record
+        const tag := seed
+        var value: SignedInt := tag * 2
+    end TestRow
+    type TestTable(count, seed: Integer) = record
+        const tag := seed
+        var rows: array 1 .. count of TestRow(seed)
+        var matrix: array 1 .. count of array -1 .. 1 of SignedInt
+    end TestTable
+    function create(count, seed: Integer)
+        returns result: array -1 .. 1 of TestTable(count, seed) =
+        begin
+            for k in result.IndexType loop
+                for i in result(k).matrix.IndexType loop
+                    for j in result(k).matrix(i).IndexType loop
+                        result(k).matrix(i)(j) := k * 100 + i * 10 + j
+                    end loop
+                end loop
+            end loop
+        end create
+    function recursive(count, seed, depth: Integer)
+        returns result: array -1 .. 1 of TestTable(count, seed) =
+        imports (create, recursive)
+        begin
+            if depth = 0 then return (create(count, seed)) end if
+            begin
+                const saved := recursive(count, seed, depth - 1)
+                return (saved)
+            end
+        end recursive
+    procedure change(count, seed: Integer,
+        var value: array -1 .. 1 of TestTable(count, seed)) =
+        begin
+            value(0).rows(1).value := 7
+        end change
+    function measure(count, seed: Integer,
+        value: array -1 .. 1 of TestTable(count, seed))
+        returns result: SignedInt =
+        begin
+            function sum returns sumResult: SignedInt =
+                imports (value)
+                begin
+                    var total: SignedInt := 0
+                    for k in value.IndexType loop
+                        total := total + value(k).tag
+                        for i in value(k).rows.IndexType loop
+                            total := total + value(k).rows(i).value +
+                                     value(k).matrix(i)(1)
+                        end loop
+                    end loop
+                    return (total)
+                end sum
+            return (sum)
+        end measure
+    function calculate(count, seed: Integer) returns result: SignedInt =
+        imports (TestTable, recursive, change, measure)
+        begin
+            var values: array -1 .. 1 of TestTable(count, seed) :=
+                recursive(count, seed, 2)
+            const saved := values
+            change(count, seed, values)
+            begin
+                bind var middle to values(0)
+                procedure update =
+                    imports (var middle)
+                    begin
+                        middle.rows(2).value := 9
+                    end update
+                update
+            end
+            assert (values not = saved)
+            assert (saved = recursive(count, seed, 1))
+            return (measure(count, seed, values) + measure(count, seed, saved))
+        end calculate
+    initially
+        imports (var IO, calculate)
+        begin
+            var seed: SignedInt
+            IO.Read(seed)
+            IO.WriteLn(calculate(2, seed))
+        end start
+end Main

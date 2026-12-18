@@ -1,0 +1,7 @@
+type Main = module imports (var systemZone)
+
+initially imports (var systemZone) begin
+checked var cells: counted collection of SignedInt type TestLink = ^cells var p: TestLink := cells.nil function Read returns result: TestLink = imports (p) begin return (p) end Read type TestR = record var data: TestLink := Read end TestR var a: TestR
+end start
+
+end Main

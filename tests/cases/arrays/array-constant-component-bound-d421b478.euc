@@ -1,0 +1,7 @@
+type Main = module
+
+initially begin
+const letters: array 1 .. 1 of Char := ($Z) var a: array 1 .. 2 of $A .. letters(1) a(1) := $Z assert (a(1) = $Z)
+end start
+
+end Main

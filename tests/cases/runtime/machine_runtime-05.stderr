@@ -1,0 +1,2 @@
+machine-runtime.euc:17:9: error: machine record field violates its required alignment 'child'
+machine-runtime.euc:5:5: note: record field is declared here

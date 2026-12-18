@@ -1,0 +1,7 @@
+type Main = module
+function f(n: Integer) returns r: SignedInt = forward function f = begin return (n * 2) end f
+initially imports (f) begin
+assert (f(4) = 8)
+end start
+
+end Main

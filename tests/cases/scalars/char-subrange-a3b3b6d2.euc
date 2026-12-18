@@ -1,0 +1,7 @@
+type Main = module
+type TestLetters = $A .. $Z
+initially imports (TestLetters) begin
+var c: TestLetters := $B assert (c = $B)
+end start
+
+end Main

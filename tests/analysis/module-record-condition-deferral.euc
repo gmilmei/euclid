@@ -1,0 +1,20 @@
+type TestBase(extent: Integer) = array 1 .. extent of SignedInt
+type TestBound = record var maximum: SignedInt end TestBound
+type TestOwner(seed: TestBound) = module
+  imports (seed, TestBase, var IO, var systemZone)
+  exports (Run)
+  const ceiling := seed
+  type TestAlias(n: Integer) = pre (n < ceiling.maximum) TestBase(n + 1)
+  procedure Run(n: Integer) = imports (TestAlias, var IO) begin
+    var data: TestAlias(n)
+    IO.WriteLn('done')
+  end Run
+end TestOwner
+type Main = module imports (TestOwner, TestBound, var IO, var systemZone)
+initially imports (TestOwner, TestBound, var IO, var systemZone) begin
+  var input: TestBound
+  input.maximum := 9; begin
+  const savedLimit := input
+  var owner: TestOwner(savedLimit)
+  input.maximum := 0 owner.Run(2) end
+end start end Main

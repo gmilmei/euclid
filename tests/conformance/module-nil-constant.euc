@@ -1,0 +1,20 @@
+type TestOwner = module exports (Read)
+  var cells: collection of SignedInt
+  const empty: ^cells := cells.nil
+  type TestSeed = module imports (empty, cells) exports (Read)
+    var item: ^cells := empty
+    function Read returns result: Boolean = imports (item, empty) begin
+      return (item = empty)
+    end Read
+  end TestSeed
+  var seed: TestSeed
+  function Read returns result: Boolean = imports (seed) begin
+    return (seed.Read)
+  end Read
+end TestOwner
+type Main = module imports (TestOwner)
+initially imports (TestOwner) begin
+  var owner: TestOwner
+  assert (owner.Read)
+end start
+end Main

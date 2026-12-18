@@ -1,0 +1,7 @@
+type Main = module imports (var IO)
+type TestS = set of -5 .. 130
+initially imports (var IO, TestS) begin
+var n: SignedInt := -6 var a: TestS := TestS(n)
+end start
+
+end Main

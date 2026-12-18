@@ -1,0 +1,28 @@
+type TestCell(seed: Integer) = module
+  exports (:=, MakeMany, Exporter with (:=, TestInner with (:=, Read)))
+  type Exporter(base: Integer) = module
+    exports (:=, TestInner with (:=, Read))
+    type TestInner(extra: Integer) = module imports (base) exports (:=, Read)
+      var value: SignedInt := base + extra
+      function Read returns r: SignedInt = imports (value)
+      begin return (value) end Read
+    end TestInner
+  end Exporter
+  function MakeMany(n, count: Integer) returns r: array 1 .. count of Exporter(seed + n) = imports (seed)
+  begin end MakeMany
+end TestCell
+
+type Main = module imports (TestCell, var IO)
+initially imports (TestCell, var IO)
+begin
+  function Build(seed, count: Integer)
+    returns r: array 1 .. count of TestCell(seed) = begin end Build
+  const saved := Build(42, 2)
+  const empty := Build(27, 0)
+  type Element = saved.ComponentType
+  type TestSelected(n: Integer) = Element.MakeMany(n, 0).ComponentType.TestInner(n + 1)
+  var child: TestSelected(3)
+  assert (child.Read = 49)
+  IO.WriteLn(child.Read)
+end start
+end Main

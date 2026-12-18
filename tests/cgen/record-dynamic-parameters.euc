@@ -1,0 +1,70 @@
+type Main = module
+    imports (var IO)
+    type TestRow(seed: Integer) = record
+        const tag := seed
+        var value: SignedInt := tag * 2
+    end TestRow
+    type TestTable(count, seed: Integer) = record
+        const tag := seed
+        var rows: array 1 .. count of TestRow(seed)
+        var data: array 1 .. count of SignedInt
+        var marker: Char := $Ω
+    end TestTable
+    procedure fill(count, seed: Integer, var value: TestTable(count, seed)) =
+        begin
+            for i in value.data.IndexType loop
+                value.data(i) := seed + i
+            end loop
+        end fill
+    procedure populate(count, seed: Integer, var value: TestTable(count, seed)) =
+        imports (fill)
+        begin
+            fill(count, seed, value)
+        end populate
+    function measure(count, seed: Integer,
+                     value: TestTable(count, seed))
+        returns result: SignedInt =
+        imports (TestTable)
+        begin
+            var copy: TestTable(count, seed) := value
+            var total: SignedInt := value.tag
+            assert (copy = value and value.marker = $Ω)
+            assert (value.count = count and value.seed = seed)
+            for i in copy.data.IndexType loop
+                copy.data(i) := copy.data(i) + 7
+                total := total + value.data(i) + copy.data(i) +
+                         value.rows(i).value + value.rows(i).seed
+            end loop
+            return (total)
+        end measure
+    function recursive(count, seed, depth: Integer,
+                       value: TestTable(count, seed))
+        returns result: SignedInt =
+        imports (measure, recursive)
+        begin
+            if depth = 0 then
+                return (measure(count, seed, value))
+            end if
+            return (recursive(count, seed, depth - 1, value) + 1)
+        end recursive
+    initially
+        imports (var IO, TestTable, populate, measure, recursive)
+        begin
+            var input: SignedInt
+            var requested: SignedInt := 2
+            IO.Read(input)
+            begin
+                const seed := input
+                const count := requested
+                var value: TestTable(count, seed)
+                populate(count, seed, value)
+                begin
+                    const saved := value
+                    assert (saved = value)
+                    IO.WriteLn(recursive(count, seed, 2, saved))
+                    assert (measure(count, seed, value) =
+                            measure(count, seed, saved))
+                end
+            end
+        end start
+end Main

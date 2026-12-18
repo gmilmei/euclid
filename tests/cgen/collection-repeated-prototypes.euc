@@ -1,0 +1,33 @@
+type Main = module imports (var IO, var systemZone)
+initially imports (var IO, var systemZone) begin
+  function Accept(n: Integer) returns result: Boolean =
+    pre (n not = 0) begin return (n > 0) end Accept
+  type TestBranch(n: Integer) =
+    array false .. (n not = 0 and Accept(n)) of SignedInt
+  type TestBase(firstFlag, secondFlag: Boolean) = record
+    var first: array false .. firstFlag of SignedInt
+    var second: array false .. secondFlag of SignedInt
+  end TestBase
+  type TestAlias(x, y: Integer) =
+    TestBase(x not = 0 and Accept(x), y not = 0 and Accept(y))
+  type TestDirect(x, y: Integer) = record
+    var first: TestBranch(x)
+    var second: TestBranch(y)
+  end TestDirect
+  procedure Allocate(var objects: checkable collection of TestDirect(unknown, unknown),
+                     var pointer: ^objects, a, b: Integer) =
+    imports (var systemZone) begin
+    objects.New(pointer, a, b)
+    pointer^.first(false) := 11
+    pointer^.second(false) := 22
+    if pointer^.first.IndexType.last then pointer^.first(true) := 31 end if
+    if pointer^.second.IndexType.last then pointer^.second(true) := 32 end if
+  end Allocate
+  var cells: checkable collection of TestAlias(unknown, unknown)
+  var pointer: ^cells := cells.nil
+  Allocate(cells, pointer, 0, 1)
+  begin const saved := pointer^ cells.Free(pointer)
+    IO.WriteLn(saved.first.IndexType.last, ' ', saved.second.IndexType.last, ' ',
+               saved.firstFlag, ' ', saved.secondFlag)
+  end
+end start end Main

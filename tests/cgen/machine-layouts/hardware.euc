@@ -1,0 +1,16 @@
+type Hardware = machine dependent module
+    exports (TestWord with (:=, =), Make, Read, Set)
+    type TestWord = machine dependent record aligned mod 64
+        var low(at 0 bits 0 .. 2): 0 .. 7 := 5
+        var high(at 0 bits 3 .. 7): -16 .. 15 := 0
+    end TestWord
+    function Make(value: Integer) returns result: TestWord = begin
+        result.high := value
+    end Make
+    function Read(value: TestWord) returns result: SignedInt = begin
+        return (value.low + value.high)
+    end Read
+    procedure Set(var value: TestWord, high: Integer) = begin
+        value.high := high
+    end Set
+end Hardware

@@ -1,0 +1,51 @@
+type Main = module imports (var IO)
+initially imports (var IO) begin
+  var text: IO.TextFile
+  var binary: IO.BinaryFile
+  var state: IO.Status
+  var flag: Boolean := true
+  var letter: Char := $z
+  var value: SignedInt := 17
+  var count: 0 .. 1 := 1
+  var narrowBytes: array 1 .. 3 of 0 .. 127
+  var buffer: String(3)
+  text.OpenRead('invalid.txt', state)
+  text.Read(flag, state)
+  assert (state.kind = IO.InvalidData and flag)
+  text.ReadLn(state)
+  text.Read(letter, state)
+  assert (state.kind = IO.InvalidData and letter = $z)
+  text.Close(state)
+  binary.OpenRead('invalid.bin', state)
+  binary.Read(flag, state)
+  assert (state.kind = IO.InvalidData and flag)
+  binary.Read(letter, state)
+  assert (state.kind = IO.InvalidData and letter = $z)
+  binary.Read(value, state)
+  assert (state.kind = IO.EndOfFile and value = 17)
+  binary.Close(state)
+  binary.OpenRead('bytes.bin', state)
+  narrowBytes(1) := 77
+  narrowBytes(2) := 77
+  narrowBytes(3) := 77
+  binary.ReadBytes(narrowBytes, 3, value, state)
+  assert (state.kind = IO.RangeError and value = 1)
+  assert (narrowBytes(1) = 1 and narrowBytes(2) = 77 and narrowBytes(3) = 77)
+  binary.Close(state)
+  text.OpenRead('length.txt', state)
+  text.ReadLine(buffer, count, state)
+  assert (state.kind = IO.RangeError and count = 1)
+  assert (buffer(1) = $a and buffer(3) = $c)
+  text.Close(state)
+  binary.ReadByte(value, state)
+  assert (state.kind = IO.NotOpen and value = 1)
+  binary.WriteBytes(narrowBytes, 0, state)
+  assert (state.kind = IO.NotOpen)
+  binary.OpenWrite('negative.bin', state)
+  binary.WriteBytes(narrowBytes, -1, state)
+  assert (state.kind = IO.RangeError)
+  binary.Read(value, state)
+  assert (state.kind = IO.WrongMode and value = 1)
+  binary.Close(state)
+  IO.WriteLn('file errors passed')
+end start end Main

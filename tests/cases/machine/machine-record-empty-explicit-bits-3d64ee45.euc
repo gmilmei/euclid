@@ -1,0 +1,7 @@
+type Main = machine dependent module
+type TestR = machine dependent record var data(at 128 bits 0 .. -1): array 1 .. 0 of SignedInt end TestR
+initially imports (TestR) begin
+var a: array 1 .. 1 of TestR assert (a.size = 0) begin const copy := a(1).data assert (copy.size = 0) end
+end start
+
+end Main

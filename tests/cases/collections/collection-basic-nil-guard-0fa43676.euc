@@ -1,0 +1,7 @@
+type Main = module imports (var systemZone)
+
+initially imports (var systemZone) begin
+checked var cells: collection of SignedInt type TestLink = ^cells var p: TestLink := cells.nil begin checked var value: SignedInt := p^ end
+end start
+
+end Main

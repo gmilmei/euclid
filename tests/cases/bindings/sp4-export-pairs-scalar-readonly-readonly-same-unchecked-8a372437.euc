@@ -1,0 +1,15 @@
+type Main = module imports (var IO)
+ type TestNumbers = array 1 .. 2 of SignedInt
+ const seed: TestNumbers := (11, 22)
+ var values: TestNumbers := seed
+ initially imports (var values, var IO) begin
+  var firstIndex: SignedInt := 1
+  var secondIndex: SignedInt := 1
+  begin
+  type TestView = module imports (var values, firstIndex, secondIndex) exports (left, right) bind (var left to values(firstIndex), var right to values(secondIndex)) end TestView var view: TestView
+
+
+  end
+  IO.WriteLn(values(1), ' ', values(2))
+ end start
+end Main

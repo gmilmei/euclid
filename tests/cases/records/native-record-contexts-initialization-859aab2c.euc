@@ -1,0 +1,7 @@
+type Main = module
+
+initially begin
+var input: SignedInt := 21 const seed := input type TestBox = module imports (seed) exports (:=, =, var data, Read) var data: SignedInt := seed function Read returns result: SignedInt = imports (data) begin return (data) end Read end TestBox type TestR = record var item: TestBox end TestR var a: TestR assert (a.item.Read = 21)
+end start
+
+end Main

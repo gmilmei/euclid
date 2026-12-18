@@ -1,0 +1,44 @@
+type Main = module
+    imports (var IO)
+    type TestMatrix(rows, columns: Integer) =
+        array 1 .. rows of array 1 .. columns of SignedInt
+    procedure fill(var values: TestMatrix(parameter, parameter)) =
+        begin
+            for i in values.IndexType loop
+                for j in values(1).IndexType loop
+                    values(i)(j) := i * 10 + j
+                end loop
+            end loop
+        end fill
+    function transpose(values: TestMatrix(parameter, parameter))
+        returns result: TestMatrix(values.columns, values.rows) =
+        begin
+            for i in values.IndexType loop
+                for j in values(1).IndexType loop
+                    result(j)(i) := values(i)(j)
+                end loop
+            end loop
+        end transpose
+    initially
+        imports (var IO, TestMatrix, fill, transpose)
+        begin
+            var requested: SignedInt
+            IO.Read(requested)
+            begin
+                const rows := requested
+                var values: TestMatrix(rows, 3)
+                fill(values)
+                begin
+                    const saved := transpose(values)
+                    const restored := transpose(saved)
+                    var label: String(8) := 'Matrix: '
+                    assert (restored = values)
+                    if rows > 0 then
+                        IO.WriteLn(label, saved(3)(rows))
+                    else
+                        IO.WriteLn(label, 0)
+                    end if
+                end
+            end
+        end start
+end Main

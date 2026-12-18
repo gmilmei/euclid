@@ -1,0 +1,7 @@
+type Main = module imports (var systemZone)
+
+initially imports (var systemZone) begin
+checked var cells: collection of SignedInt type TestLink = ^cells var p: TestLink := cells.nil cells.New(p) p^ := 42 assert (cells(p) = 42) begin not checked cells.Free(p) end assert (p = cells.nil)
+end start
+
+end Main

@@ -1,0 +1,13 @@
+type Main = module imports (var IO, RealMath)
+initially imports (var IO, RealMath)
+begin
+  var number: Real := RealMath.Sqrt(9.0)
+  var integerValue: SignedInt := RealMath.ToSigned(number + 0.75)
+  assert (number = 3.0 and integerValue = 3)
+  assert (RealMath.Pow(2.0, 3.0) = 8.0)
+  assert (RealMath.ToReal(integerValue) = 3.0)
+  assert (RealMath.IsNaN(RealMath.NaN))
+  assert (RealMath.IsInfinite(RealMath.Infinity))
+  IO.WriteLn(number, ' ', RealMath.Pi)
+end start
+end Main

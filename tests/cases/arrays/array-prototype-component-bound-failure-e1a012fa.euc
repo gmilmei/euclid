@@ -1,0 +1,7 @@
+type Main = module
+type TestSmall(n: Integer) = 0 .. n type Vector(n: Integer) = array 1 .. 2 of TestSmall(n)
+initially imports (Vector) begin
+var a: Vector(3) a(1) := 4
+end start
+
+end Main

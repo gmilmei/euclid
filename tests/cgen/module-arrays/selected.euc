@@ -1,0 +1,47 @@
+type TestOwner(seed: Integer) = module
+  exports (:=, var value, TestInner with (:=, Read))
+  var value: SignedInt := seed
+  type TestInner(extra: Integer) = module
+    imports (seed)
+    exports (:=, Read)
+    function Read returns r: SignedInt = imports (seed, extra)
+    begin return (seed + extra) end Read
+  end TestInner
+end TestOwner
+
+type TestFactory = module imports (TestOwner) exports (Build)
+  function Build(seed, count: Integer)
+    returns r: array 1 .. count of TestOwner(seed) =
+  begin
+    for i in r.IndexType loop r(i).value := seed + 10 * i end loop
+  end Build
+end TestFactory
+
+type TestLibrary(seed, count, index: Integer) = module
+  imports (TestFactory)
+  exports (:=, TestSelected with (:=, Read), Read)
+  const owners := TestFactory.Build(seed, count)
+  type TestSelected(extra: Integer) = owners(index).TestInner(extra)
+  function Read(extra: Integer) returns r: SignedInt =
+    imports (TestSelected)
+  begin var value: TestSelected(extra) return (value.Read) end Read
+end TestLibrary
+
+type Main = module imports (TestLibrary, var IO)
+initially imports (TestLibrary, var IO)
+begin
+  function Make(seed, count, index: Integer) returns r: TestLibrary(seed, count, index) =
+  begin end Make
+  var input: SignedInt := 21
+  const seed := input
+  const owner := Make(seed, 3, 2)
+  type TestSelected(extra: Integer) = owner.TestSelected(extra)
+  function Get(extra: Integer) returns r: TestSelected(extra) = begin end Get
+  var local: TestSelected(4)
+  const saved := Get(5)
+  assert (local.Read = 25 and saved.Read = 26 and owner.Read(6) = 27)
+  input := 90
+  begin var copy: saved.ItsType assert (copy.Read = 26) end
+  IO.WriteLn(saved.Read)
+end start
+end Main

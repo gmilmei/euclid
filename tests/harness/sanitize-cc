@@ -1,0 +1,3 @@
+#!/bin/sh
+# Instrument generated C as well as the compiler used by the runner.
+exec "${TEST_CC:-cc}" -g -fsanitize=address,undefined -fno-omit-frame-pointer "$@"

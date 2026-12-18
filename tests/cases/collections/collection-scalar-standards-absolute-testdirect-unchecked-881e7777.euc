@@ -1,0 +1,7 @@
+type Main = module imports (var IO, var systemZone)
+
+initially imports (var IO, var systemZone) begin
+type TestBase(extent: Integer) = extent .. extent type TestAlias(n: Integer) = TestBase(Abs(n)) type TestDirect(n: Integer) = Abs(n) .. Abs(n) procedure Allocate(var objects: checkable collection of TestDirect(unknown), var p: ^objects, value: Integer) = imports (var systemZone) begin objects.New(p, value) p^ := 3 end Allocate var input: SignedInt := -3 var cells: checkable collection of TestAlias(unknown) var p: ^cells := cells.nil Allocate(cells, p, input) begin const saved := p^ cells.Free(p) IO.WriteLn(saved = 3, ' ', saved.n = -3) end
+end start
+
+end Main

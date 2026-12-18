@@ -1,0 +1,7 @@
+type Main = module
+type Vector(n: Integer) = array 1 .. n of SignedInt type Extended(n: Integer) = Vector(n + 1)
+initially imports (Extended) begin
+const a: Extended(2) := (7, 14, 21) assert (a(3) = 21)
+end start
+
+end Main

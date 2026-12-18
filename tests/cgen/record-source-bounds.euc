@@ -1,0 +1,30 @@
+type Bundle(n: Integer) = module
+    exports (:=, TestR with (var data), var value, Read)
+
+    const seed: array 1 .. n of SignedInt := (21, 42)
+    type TestR = record
+        var data: array 1 .. 2 of SignedInt := seed
+    end TestR
+    var value: TestR
+
+    function Read returns result: SignedInt = imports (value) begin
+        return (value.data(2))
+    end Read
+end Bundle
+
+type Main = module
+    imports (Bundle, var IO)
+
+    function Build(n: Integer) returns result: Bundle(n) = begin
+    end Build
+
+    initially imports (Build, var IO) begin
+        var input: SignedInt := 2
+        const n := input
+        const saved := Build(n)
+        var copy: saved.ItsType
+        copy.value.data(2) := 7
+        IO.WriteLn(saved.Read)
+        IO.WriteLn(copy.Read)
+    end start
+end Main

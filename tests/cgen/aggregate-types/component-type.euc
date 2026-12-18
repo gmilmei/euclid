@@ -1,0 +1,33 @@
+type TestCell(seed: Integer) = module
+  exports (:=, Read, var value)
+  var value: SignedInt := seed
+  function Read returns r: SignedInt = imports (value)
+  begin return (value) end Read
+  initially imports (seed)
+  begin assert (seed > 0) end start
+end TestCell
+
+type Main = module imports (TestCell, var IO)
+initially imports (TestCell, var IO)
+begin
+  function Build(seed, count: Integer)
+    returns r: array 1 .. count of TestCell(seed) = begin end Build
+  procedure Check(seed, count: Integer, readonly values: array 1 .. count of TestCell(seed)) =
+  begin end Check
+  const saved := Build(42, 2)
+  type TestCells = saved.ItsType
+  var fresh: TestCells
+  var item: saved.ComponentType
+  const empty := Build(27, 0)
+  var emptyFresh: empty.ItsType
+  const emptyCopy := emptyFresh
+  var emptyAgain: emptyCopy.ItsType
+  var fromEmpty: emptyAgain.ComponentType
+  assert (fromEmpty.Read = 27)
+  assert (fresh(2).Read = 42 and item.Read = 42)
+  Check(42, 2, fresh)
+  Check(27, 0, emptyFresh)
+  Check(27, 0, emptyAgain)
+  IO.WriteLn(fresh(2).Read)
+end start
+end Main

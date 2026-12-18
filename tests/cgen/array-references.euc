@@ -1,0 +1,25 @@
+type Main = module
+    imports (var IO)
+    procedure setValue(var target: SignedInt, value: Integer) =
+        begin
+            target := value
+        end setValue
+    initially
+        imports (var IO, setValue)
+        begin
+            var values: array 1 .. 2 of SignedInt
+            var index: SignedInt := 1
+            begin
+                bind var selected to values(index)
+                procedure setSelected =
+                    imports (setValue, var selected)
+                    begin
+                        setValue(selected, 21)
+                    end setSelected
+                index := 2
+                setSelected
+            end
+            setValue(values(index), 42)
+            IO.WriteLn(values(1), ' ', values(2))
+        end start
+end Main

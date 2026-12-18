@@ -1,0 +1,27 @@
+type Main = module
+    imports (var IO)
+    function evaluate(seed: Integer) returns result: SignedInt =
+        begin
+            type TestEntry = record
+                const label := seed * 2
+                var value: SignedInt := label + 7
+            end TestEntry
+            function create returns createResult: TestEntry =
+                begin
+                end create
+            function read(entry: TestEntry) returns value: SignedInt =
+                begin
+                    assert (entry.value = entry.label + 7)
+                    return (entry.value)
+                end read
+            const entry := create
+            return (read(entry))
+        end evaluate
+    initially
+        imports (var IO, evaluate)
+        begin
+            var input: SignedInt
+            IO.Read(input)
+            IO.WriteLn(evaluate(input), ' ', evaluate(input + 1))
+        end start
+end Main

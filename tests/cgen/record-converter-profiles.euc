@@ -1,0 +1,49 @@
+type Store(n: Integer) = machine dependent module
+    exports (:=, Keep, TestSeed, Read, TestSource with (:=), TestTarget with (:=))
+
+    type TestP(m: Integer) = record
+        var value: SignedInt
+    end TestP
+    type TestSource = TestP(1)
+    type TestTarget = TestP(n)
+    converter Keep(TestSource) returns TestTarget
+
+    function TestSeed returns r: TestSource = begin
+        r.value := 42
+    end TestSeed
+
+    function Read(data: TestTarget) returns r: SignedInt = begin
+        assert (data.value = 42)
+        return (data.m + data.value)
+    end Read
+end Store
+
+type Main = module
+    imports (Store, var IO)
+
+    function Build(n: Integer) returns r: Store(n) = begin
+    end Build
+
+    initially imports (Store, Build, var IO) begin
+        var input: SignedInt
+        IO.Read(input)
+        begin
+            const saved := Build(input)
+            const other := Build(5)
+            var copy: saved.ItsType
+            copy := saved
+            begin
+                const data := copy.Keep(copy.TestSeed)
+                const second := other.Keep(other.TestSeed)
+
+                function Inspect returns r: SignedInt =
+                    imports (copy, data) begin
+                    return (copy.Read(data))
+                end Inspect
+
+                assert (Inspect = input + 42 and other.Read(second) = 47)
+                IO.WriteLn(Inspect)
+            end
+        end
+    end start
+end Main

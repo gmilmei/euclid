@@ -1,0 +1,2 @@
+# Expected output is compared byte for byte and may include trailing spaces.
+*.stdout whitespace=-blank-at-eol

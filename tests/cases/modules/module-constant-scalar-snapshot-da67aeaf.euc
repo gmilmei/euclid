@@ -1,0 +1,7 @@
+type TestCounter(seed: Integer) = module exports (:=, =, Read, Add) var value: SignedInt := seed function Read returns result: SignedInt = imports (value) begin return (value) end Read procedure Add(amount: Integer) = imports (var value) begin value := value + amount end Add end TestCounter type Main = module imports (TestCounter)
+
+initially imports (TestCounter) begin
+var source: TestCounter(21) const saved := source source.Add(21) assert (saved.Read = 21 and source.Read = 42)
+end start
+
+end Main

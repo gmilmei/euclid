@@ -1,0 +1,13 @@
+type TestLibrary = module
+    exports (TestFlags with (BaseType, :=, =), TestCell with (:=, var data), Make, Pair, Tail)
+
+    type TestFlags = set of -5 .. 130
+    const Pair: TestFlags := TestFlags(1, 65)
+    const Tail: TestFlags := TestFlags(130)
+    type TestCell = record
+        var data: TestFlags := TestFlags(1, 65)
+    end TestCell
+
+    function Make returns result: TestCell = begin
+    end Make
+end TestLibrary

@@ -1,0 +1,15 @@
+type Main = module
+    imports (var IO)
+    const tables: array Boolean of array 1 .. 2 of SignedInt :=
+        ((1, 2), (21, 42))
+    const limits := tables(false)
+    type Index = limits(1) .. limits(2)
+    const answer := tables(true)(2)
+    initially
+        imports (var IO, Index, answer)
+        begin
+            var values: array Index of SignedInt
+            values(2) := answer
+            IO.WriteLn(values(2))
+        end start
+end Main

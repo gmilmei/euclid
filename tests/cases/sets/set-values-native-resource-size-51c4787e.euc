@@ -1,0 +1,7 @@
+type Main = module imports (var IO)
+type TestS = set of -5 .. 130 type TooLarge = set of SignedInt var value: TooLarge
+initially imports (var IO, TestS) begin
+
+end start
+
+end Main

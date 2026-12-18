@@ -1,0 +1,55 @@
+type Parent = module
+    imports (var IO)
+    exports (TestChild with (Read, var local), var child, Set, Sum)
+
+    function MeasureWidth returns n: SignedInt = begin
+        return (2)
+    end MeasureWidth
+    const width := MeasureWidth
+    const zero: array 1 .. 2 of SignedInt := (0, 0)
+    type TestRow(n: Integer) = record
+        var items: array 1 .. n of SignedInt := zero
+    end TestRow
+
+    var value: SignedInt := 0
+    var data: TestRow(width)
+    bind (var first to data.items(data.items.IndexType.first),
+          var last to data.items(data.items.IndexType.last))
+
+    type TestChild = module
+        imports (last, var IO)
+        exports (Read, var local)
+        var local: SignedInt := 0
+        function Limit returns n: SignedInt = imports (last) begin
+            return (last)
+        end Limit
+        function Read returns n: SignedInt = imports (local) begin
+            return (local)
+        end Read
+        invariant (local <= Limit)
+        finally imports (last, local, var IO) begin
+            assert (last + local >= 0)
+        end finish
+    end TestChild
+
+    var child: TestChild
+    procedure Set(n: Integer) = imports (var value, var first, var last) begin
+        value := n
+        first := n
+        last := n + 1
+    end Set
+    function Sum returns n: SignedInt = imports (value, first, last, child) begin
+        return (value + first + last + child.Read)
+    end Sum
+    invariant (value >= 0)
+    finally imports (value, var IO) begin
+        assert (value >= 0)
+    end finish
+end Parent
+type Main = module imports (Parent, var IO)
+function Run(n: Integer) returns result: SignedInt = imports (Parent) begin var owner: Parent type TestBound = owner.TestChild type TestCarrier = module imports (TestBound) exports (TestSelected with (Read, var local)) type TestSelected = TestBound end TestCarrier var carrier: TestCarrier owner.Set(n) begin var child: carrier.TestSelected child.local := n return (child.Read) end end Run
+initially imports (var IO, Run) begin
+const answer := Run(21) assert (answer = 21) assert (answer = 21)
+end start
+
+end Main

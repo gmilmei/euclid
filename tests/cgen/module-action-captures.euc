@@ -1,0 +1,35 @@
+type Main = module imports (var systemZone)
+initially imports (var systemZone) begin
+  type Numbers = array 1 .. 2 of SignedInt
+  const original: Numbers := (1, 42)
+  var input: Numbers := original
+  const frozen := input
+  type Operations(data: Numbers) = module imports (data)
+    exports (:=, Width)
+    function Width(n: Integer) returns result: SignedInt =
+      imports (data) begin
+        assert (data(2) = 42)
+        return (n + data(1))
+      end Width
+  end Operations
+  var producer: Operations(frozen)
+  const settings := producer
+  type Values(worker: Operations(frozen), n: Integer) =
+    array 1 .. worker.Width(n) of SignedInt
+  procedure Allocate(var objects: checkable collection of Values(unknown, unknown),
+                     var pointer: ^objects) =
+    imports (settings, var systemZone) begin
+      objects.New(pointer, settings, 2)
+      for index in 1 .. 3 loop pointer^(index) := 42 end loop
+    end Allocate
+  var cells: checkable collection of Values(unknown, unknown)
+  var pointer: ^cells := cells.nil
+  input(1) := 9
+  Allocate(cells, pointer)
+  begin
+    const saved := pointer^
+    cells.Free(pointer)
+    assert (saved.IndexType.last = 3 and saved(3) = 42)
+    assert (saved.worker.Width(2) = 3 and frozen(1) = 1)
+  end
+end start end Main

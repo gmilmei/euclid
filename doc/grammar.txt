@@ -1,0 +1,375 @@
+Appendix A. Collected syntax
+
+The syntax of Euclid, as presented in this report, is collected below
+for convenient reference. The numbers in the left margin are the
+numbers of the sections in which the following text appears.
+
+Section 3.3 convention: Every grammar semicolon used as a separator may be
+omitted. This does not remove semicolon characters from literals or comments.
+Line endings remain whitespace and do not insert tokens.
+
+3.1
+
+ letter                 ::= "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J" | "K" | "L" | "M" |
+                            "N" | "O" | "P" | "Q" | "R" | "S" | "T" | "U" | "V" | "W" | "X" | "Y" | "Z" |
+                            "a" | "b" | "c" | "d" | "e" | "f" | "g" | "h" | "i" | "j" | "k" | "l" | "m" |
+                            "n" | "o" | "p" | "q" | "r" | "s" | "t" | "u" | "v" | "w" | "x" | "y" | "z"
+ octalDigit             ::= "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7"
+ digit                  ::= octalDigit | "8" | "9"
+ hexDigit               ::= digit | "A" | "B" | "C" | "D" | "E" | "F"
+ breakChar              ::= <some implementation-dependent character not a letter or digit>
+ specialSymbol          ::= "+" | "-" | "*" | "=" | "<" | ">" | "<=" | ">=" | "->" | "(" | ")" | ".." |
+                            "{" | "}" | ":=" | "." | "," | ";" | ":" | "'" | "^" | "=>" | "$" | "#" |
+                            wordSymbol
+ wordSymbol             ::= "abstraction" | "aligned" | "all" | "and" | "any" | "array" | "assert" | "at" | "begin" | "bind" | "bits" |
+                            "bound" | "case" | "checkable" | "checked" | "code" | "collection" | "const" | "converter" |
+                            "counted" | "decreasing" | "default" | "dependent" | "div" | "else" | "elseif" | "end" | "exit" |
+                            "exports" | "finally" | "for" | "forward" | "from" | "function" | "if" | "imports" | "in" | "include" |
+                            "initially" | "inline" | "invariant" | "loop" | "machine" | "mod" | "module" | "not" | "of" | "or" |
+                            "otherwise" | "packed" | "parameter" | "pervasive" | "post" | "pre" | "procedure" | "readonly" |
+                            "record" | "return" | "returns" | "set" | "then" | "thus" | "to" | "type" | "unknown" | "var" | "when" |
+                            "with" | "xor"
+
+4.
+
+ identifier             ::= letter { letterOrDigit }
+ letterOrDigit          ::= letter | digit | breakChar
+ empty                  ::= <empty sequence>
+ typeIdentifier         ::= identifier
+ simpleTypeIdentifier   ::= identifier
+ structuredTypeIdentifier ::= identifier
+ enumeratedValueIdentifier ::= identifier
+ zoneIdentifier         ::= identifier
+ manifestConstantIdentifier ::= identifier
+ variableIdentifier     ::= identifier
+ functionIdentifier     ::= identifier
+ procedureIdentifier    ::= identifier
+ constantIdentifier     ::= identifier
+ fieldIdentifier        ::= identifier
+ setTypeIdentifier      ::= identifier
+ moduleTypeIdentifier   ::= identifier
+ resultIdentifier       ::= identifier
+
+ unsignedNumber         ::= digit { digit} |
+                            octalDigit { octalDigit} "#8" |
+                            digit { hexDigit } "#16"
+
+ literalString          ::= "'" { extendedCharacter } "'"
+ extendedCharacter      ::= character | "$" extension
+ character              ::= <any UTF-8 scalar except "'", "$", tab and LF>
+ extension              ::= digit digit digit | "S" | "T" | "N" | "$" | "'"
+
+ literalChar            ::= "$" extendedCharacter
+ literal                ::= unsignedNumber | literalString | literalChar
+
+5.
+
+ literalConstant        ::= unsignedNumber | literalString | literalChar | enumeratedValueIdentifier
+ manifestConstant       ::= literalConstant | manifestExpression
+ manifestExpression     ::= expression
+
+6.
+
+ type                   ::= simpleType | structuredType
+ typeDeclaration        ::= "type" typeIdentifier "=" preAssertion typeDefinition | prototypeDeclaration
+ typeDefinition         ::= type | "forward"
+
+6.1.
+
+ simpleType             ::= enumeratedType | standardSimpleType | subrangeType |
+                            derivedSimpleType | simpleTypeAppl
+ derivedSimpleType      ::= [ containingVariable "." ] simpleTypeIdentifier
+
+
+6.1.1.
+
+ enumeratedType         ::= "(" enumeratedValueIdentifier { "," enumeratedValueIdentifier } ")"
+
+6.1.2.
+
+ standardSimpleType     ::= identifier
+
+6.1.3.
+
+ subrangeType           ::= constantSum ".." constantSum
+ constantSum            ::= sum
+
+6.2.
+
+ structuredType         ::= [ "packed" ] unpackedStructuredType | derivedStructuredType |
+                            structuredTypeAppl
+ unpackedStructuredType ::= arrayType | recordType | moduleType | mdRecordType |
+                            setType | collectionType | pointerType
+ derivedStructuredType  ::= [ containingVariable "." ] structuredTypeIdentifier
+
+6.2.1.
+
+ arrayType              ::= "array" indexType "of" componentType
+ indexType              ::= simpleType
+ componentType          ::= type
+
+6.2.2.
+
+ recordType             ::= "record" fieldList endRecord
+ endRecord              ::= "end" "record" | "end" identifier
+ fieldList              ::= [ recordDeclaration ";" ] [ variantPart ] ";"
+ recordDeclaration      ::= recordDeclarationPart { ";" recordDeclarationPart }
+ recordDeclarationPart  ::= constantDeclaration | "var" variableDeclarer
+
+ variantPart            ::= "case" tag [ "default" manifestConstant ] "of" variant { ";" variant }
+                            [ otherwiseVariant ] ";" "end" "case"
+ variant                ::= caseLabelList "=>" recordDeclaration ";" "end" caseLabelEnd | empty
+ caseLabelList          ::= caseLabel { "," caseLabel }
+ caseLabelEnd           ::= literal | manifestConstantIdentifier | "(" caseLabel ")"
+ caseLabel              ::= manifestConstant | subrangeType
+ tag                    ::= identifier
+ otherwiseVariant       ::= "otherwise" "=>" recordDeclaration
+
+6.2.3.
+
+ moduleType             ::= [ "machine" "dependent" ] "module" [ identifier ]
+                            importClause exportClause moduleBody endModule
+ endModule              ::= "end" "module" | "end" identifier
+ moduleBody             ::= checkedClause declaration ";" initialAction invariant finalAction
+ checkedClause          ::= "checked" | "not" "checked" | empty
+ declaration            ::= empty | pervasive declarationPart { ";" pervasive declarationPart }
+ declarationPart        ::= constantDeclaration | variableDeclaration | typeDeclaration |
+                            procedureDeclaration | functionDeclaration | converterDeclaration |
+                            "assert" assertion
+ pervasive              ::= "pervasive" | empty
+ invariant              ::= [ "abstraction" functionDeclaration ";" ] "invariant" assertion ";" | empty
+ assertion              ::= "(" expression ")" | empty
+
+6.2.3.1.
+
+ exportClause           ::= "exports" exportList ";" | empty
+ exportList             ::= "(" exportItem { "," exportItem } ")"
+ exportItem             ::= bindingCondition identifier [ "with" exportList ] | ":=" | "=" | "^" |
+                            subrangeType
+ bindingCondition       ::= "const" | "readonly" | "var" | empty
+
+6.2.3.2.
+
+ importClause           ::= singleImportClause { ";" singleImportClause } | empty
+ singleImportClause     ::= "imports" importList [ "thus" importList ] ";"
+ importList             ::= "(" importItem { "," importItem } ")" | "(" ")"
+ importItem             ::= [ "forward" ] pervasive bindingCondition identifier
+
+6.2.3.4.
+
+ initialAction           ::= "initially" routineDefinition ";" | empty
+ finalAction             ::= "finally" routineDefinition ";" | empty
+
+6.2.4.
+
+ mdRecordType           ::= "machine" "dependent" "record" [ alignmentClause ]
+                            [ mdDeclarationPart { ";" mdDeclarationPart } ] ";" endRecord
+ mdDeclarationPart      ::= constantDeclaration |
+                            "var" identifier "(" "at" manifestConstant [ "bits" subrangeType ] ")"
+                            ":" typeDefinition [ initialization ]
+ alignmentClause        ::= "aligned" "mod" manifestConstant
+
+6.2.5.
+
+ setType                ::= "set" "of" baseType
+ baseType               ::= simpleType
+
+6.2.6.
+
+ collectionType         ::= countControl "collection" "of" objectType [ "in" zoneIdentifier ]
+ countControl           ::= "counted" [ manifestConstant] | "checkable" | empty
+ objectType             ::= type
+ pointerType            ::= "^" collectionVariable
+
+6.3.
+
+ prototypeDeclaration   ::= "type" typeIdentifier typeFormalList "=" preAssertion typeDefinition
+ typeFormalList         ::= "(" typeFormalSection { "," typeFormalSection } ")"
+ typeFormalSection      ::= identifier { "," identifier } ":" indexType
+ simpleTypeAppl         ::= derivedSimpleType typeActualList
+ structuredTypeAppl     ::= derivedStructuredType typeActualList
+ typeActualList         ::= "(" typeActualParameter { "," typeActualParameter} ")"
+ typeActualParameter    ::= expression | "any" | "unknown" | "parameter"
+
+6.5.
+
+ converterDeclaration   ::= "converter" functionIdentifier "(" sourceType ")" "returns" targetType
+ targetType             ::= typeIdentifier
+ sourceType             ::= typeIdentifier | "procedure" | "function"
+
+7.
+
+ constant               ::= expression
+ constantDeclaration    ::= "const" identifierList [ ":" type ] ":=" expression |
+                            "const" identifierList ":" type ":=" structuredConstant
+ identifierList         ::= identifier { "," identifier }
+ structuredConstant     ::= "(" [ constantItem { "," constantItem } ] ")"
+ constantItem           ::= manifestConstant | structuredConstant
+
+variableDeclaration     ::= "var" variableDeclarer |
+                            "bind" variableBinding | "bind" "(" bindList ")"
+ bindList               ::= variableBinding { "," variableBinding }
+ variableBinding        ::= varBindingCondition identifier "to" variable
+ varBindingCondition    ::= "readonly" | "var" | empty
+ variableDeclarer       ::= identifierList [ fixedAddress ] ":" type [ initialization ]
+ fixedAddress           ::= "(" "at" manifestConstant ")"
+ initialization         ::= ":=" expression
+
+ variable               ::= entireVariable | componentVariable
+
+7.1.
+
+ entireVariable         ::= variableIdentifier
+
+7.2.
+
+ componentVariable      ::= indexedVariable | fieldDesignator | referencedVariable
+ baseVariable           ::= variable | functionDesignator
+
+7.2.1.
+
+ indexedVariable        ::= arrayVariable "(" expression ")"
+ arrayVariable          ::= baseVariable
+
+7.2.2.
+
+ fieldDesignator        ::= containingVariable "." fieldIdentifier
+ containingVariable     ::= baseVariable
+
+7.2.3.
+
+ referencedVariable     ::= collectionVariable "(" pointer ")" | pointer "^"
+ collectionVariable     ::= baseVariable
+ pointer                ::= variable | functionDesignator
+
+8.
+
+ factor                 ::= variable | literalConstant | constantIdentifier | functionDesignator | set |
+                           "(" expression ")" | "-" factor
+ set                    ::= setTypeIdentifier "(" elementList ")"
+ elementList            ::= element { "," element } | empty
+ element                ::= expression | simpleType | all
+ all                    ::= "all"
+ term                   ::= factor | term multiplyingOperator factor
+ sum                    ::= term | sum addingOperator term
+ relation               ::= sum | sum relationalOperator sum | sum [ "not" ] "in" simpleType
+ negation               ::= relation | "not" relation
+ conjunction            ::= negation | conjunction "and" negation
+ disjunction            ::= conjunction | disjunction "or" conjunction
+ expression             ::= disjunction | disjunction "->" disjunction
+
+8.1.1.
+
+ multiplyingOperator    ::= "*" | "div" | "mod"
+
+8.1.2.
+
+ addingOperator         ::= "+" | "-" | "xor"
+
+8.1.3.
+
+ relationalOperator     ::= "=" | "not" "=" | "<" | "<=" | ">" | ">=" | "in" | "not" "in"
+
+8.2.
+
+ functionDesignator     ::= function [ "(" expression { "," expression } ")" ]
+ function               ::= [ containingVariable "." ] functionIdentifier
+
+9.
+
+ statement              ::= simpleStatement | structuredStatement
+
+9.1.
+
+ simpleStatement        ::= assignmentStatement | procedureStatement | escapeStatement |
+                            assertStatement | emptyStatement
+ emptyStatement         ::= empty
+
+9.1.1.
+
+ assignmentStatement    ::= variable ":=" expression
+
+9.1.2.
+
+ procedureStatement     ::= procedure [ "(" expression { "," expression } ")" ]
+ procedure              ::= [ containingVariable "." ] procedureIdentifier
+
+9.1.3.
+
+ escapeStatement        ::= escapeBody [ "when" expression ]
+ escapeBody             ::= "exit" | "return" | "return" "(" expression ")"
+
+9.1.4.
+
+ assertStatement        ::= "assert" assertion
+
+9.2.
+
+ structuredStatement    ::= compoundStatement | block |
+                            conditionalStatement | repetitiveStatement
+
+9.2.1.
+
+ compoundStatement      ::= statement { ";" statement }
+ block                  ::= "begin" executableScope "end"
+ executableScope        ::= checkedClause [ declaration ";" ] statement
+
+9.2.2.
+
+ conditionalStatement   ::= ifStatement | caseStatement
+
+9.2.2.1.
+
+ ifStatement            ::= "if" expression "then" executableScope elseifClause
+                            [ "else" executableScope ] "end" "if"
+ elseifClause           ::= { "elseif" expression "then" executableScope }
+
+9.2.2.2.
+
+ caseStatement          ::= simpleCase | discriminatingCase
+ simpleCase             ::= "case" expression caseTail
+ discriminatingCase     ::= "case" object caseTail
+ caseTail               ::= "of" caseBody "end" "case"
+ caseBody               ::= caseListElement { ";" caseListElement } otherwiseElement ";"
+ caseListElement        ::= caseLabelList "=>" executableScope "end" caseLabelEnd | empty
+ otherwiseElement       ::= ";" "otherwise" "=>" executableScope | empty
+ object                 ::= [ "const" ] parameter ":=" expression |
+                            varBindingCondition parameter "bound" "to" variable
+ parameter              ::= identifier
+
+9.2.3.
+
+ repetitiveStatement    ::= loopStatement | forStatement
+
+ loopStatement          ::= "loop" executableScope "end" "loop"
+
+ forStatement           ::= "for" parameter generator ";" "loop" executableScope "end" "loop"
+ generator              ::= "in" [ containingVariable "." ] moduleTypeIdentifier |
+                            [ "decreasing" ] "in" indexType | "in" setExpression
+ setExpression          ::= expression
+
+10.
+
+ procedureDeclaration   ::= procedureHeading "=" routineDefinition
+ routineDefinition      ::= importClause preAssertion postAssertion routineBody
+ routineBody            ::= block identifier | codeBlock identifier | "forward"
+ codeBlock              ::= "code" manifestConstant { ";" manifestConstant } "end"
+ procedureHeading       ::= [ "inline" ] "procedure" procedureIdentifier formalParameterList
+ formalParameterList    ::= "(" formalSection { "," formalSection } ")" | empty
+ formalSection          ::= pervasive bindingCondition identifier { "," identifier } ":" type
+ preAssertion           ::= "pre" assertion ";" | empty
+ postAssertion          ::= "post" assertion ";" | empty
+
+11.
+
+ functionDeclaration    ::= functionHeading "=" routineDefinition
+ functionHeading        ::= [ "inline" ] "function" functionIdentifier formalParameterList
+                            [ "returns" resultIdentifier ":" type ]
+
+12.
+
+ program                ::= compilationUnit
+ compilationUnit        ::= [ includeClause ";" ] typeDeclaration { ";" typeDeclaration }
+ includeClause          ::= "include" includeItem { ";" includeItem }
+ includeItem            ::= [ typeIdentifier { "," typeIdentifier } "from" ] fileName
+ fileName               ::= literalString

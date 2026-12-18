@@ -1,0 +1,14 @@
+type Main = module
+    imports (var IO)
+    const limits: array Boolean of SignedInt := (1, 3)
+    type Index = limits(false) .. limits(true)
+    const values: array Index of SignedInt := (7, 14, 21)
+    const answer := values(1) + values(2) + values(3)
+    initially
+        imports (var IO, Index, answer)
+        begin
+            var stored: array Index of SignedInt
+            stored(3) := answer
+            IO.WriteLn(stored(3))
+        end start
+end Main

@@ -1,0 +1,29 @@
+type Store(n: Integer) = module
+  exports (:=, Keep, TestSeed, Read, TestSource with (:=), TestTarget with (:=))
+  type TestP(m: Integer) = record var value: SignedInt end TestP
+  type TestSource = TestP(1)
+  type TestTarget = TestP(n)
+  function Keep(value: TestSource) returns result: TestTarget = begin
+    result.value := value.value
+  end Keep
+  function TestSeed returns result: TestSource = begin
+    result.value := 42
+  end TestSeed
+  function Read(data: TestTarget) returns result: SignedInt = begin
+    return (data.m + data.value)
+  end Read
+end Store
+
+type Main = module imports (Store)
+  function Build(n: Integer) returns result: Store(n) = begin end Build
+  initially imports (Store, Build) begin
+    const a := Build(3)
+    const b := Build(5)
+    const first := a.Keep(a.TestSeed)
+    const second := b.Keep(b.TestSeed)
+    function Inspect returns result: SignedInt = imports (a, first) begin
+      return (a.Read(first))
+    end Inspect
+    assert (Inspect = 45 and b.Read(second) = 47)
+  end start
+end Main

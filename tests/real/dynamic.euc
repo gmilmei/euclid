@@ -1,0 +1,26 @@
+type Main = module imports (RealMath, var IO)
+initially imports (RealMath, var IO) begin
+  var width: SignedInt := 2
+  const extent := width
+  type Rows = array 1 .. extent of Real
+  type Sample(seed: Real) = record const tag := seed var value: Real end Sample
+  var left: Rows
+  var right: Rows
+  var input: Real := 1.25
+  const frozen := input
+  type Item = Sample(frozen)
+  var first: Item
+  var second: Item
+  first.value := 0.0
+  second.value := -0.0
+  assert (first = second and first.tag = 1.25)
+  first.value := RealMath.NaN
+  second.value := RealMath.NaN
+  assert (first not = second)
+  left(1) := -0.0
+  left(2) := RealMath.Infinity
+  right := left
+  assert (left = right and 1.0 / right(1) = -RealMath.Infinity)
+  right(2) := 3.75
+  assert (left not = right and right(2) = 3.75)
+end start end Main

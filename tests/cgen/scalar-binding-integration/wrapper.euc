@@ -1,0 +1,17 @@
+include TestHolder from 'holder.euc'
+
+type TestWrapper(k: Integer) = module
+    imports (TestHolder)
+    exports (:=, var alias, Read, Set)
+
+    var child: TestHolder(k)
+    bind var alias to child.alias
+
+    function Read returns result: SignedInt = imports (alias) begin
+        return (alias)
+    end Read
+
+    procedure Set(value: Integer) = imports (var alias) begin
+        alias := value
+    end Set
+end TestWrapper

@@ -1,0 +1,9 @@
+type Main = module imports (var IO)
+
+initially imports (var IO) begin
+type TestS = set of 0 .. 63 type TestR = record var n: SignedInt := 42 var
+chosen: TestS := TestS(n) end TestR var item: TestR IO.WriteLn(42 in
+item.chosen)
+end start
+
+end Main

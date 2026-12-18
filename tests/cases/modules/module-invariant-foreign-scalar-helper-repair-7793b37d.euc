@@ -1,0 +1,7 @@
+type External = module exports (Set) procedure Set(var target: SignedInt, value: Integer) = begin target := value end Set end External type TestCounter = module imports (External) exports (var count, Add, Read) var count: SignedInt := 0 function Read returns r: SignedInt = imports (count) begin return (count) end Read procedure Add(n: Integer) = imports (External, var count) begin External.Set(count, -1) External.Set(count, 0) end Add invariant (count >= 0) end TestCounter type Main = module imports (TestCounter)
+
+initially imports (TestCounter) begin
+var a: TestCounter a.Add(0) assert (a.Read = 0)
+end start
+
+end Main

@@ -1,0 +1,47 @@
+type Main = module
+    type TestColor = (red, green, blue)
+    type Palette = set of TestColor
+    type Bits = set of -5 .. 130
+    type Alias = Bits
+    type Domain = Bits.BaseType
+    type Window(last: Integer) = set of 0 .. last
+    type TestFixed = Window(130)
+
+    const empty := Palette()
+    const full := Palette(all)
+    const primary := Palette(red, blue)
+    const selected := Bits(-5, 0 .. 64, 130)
+    const shared := selected * Bits(0 .. 100)
+    const difference := selected - Bits(-5)
+    const changed := selected xor Bits(0)
+    const total := selected + Bits(65)
+    const fixed := TestFixed(0, 64, 130)
+
+    function Add(value: Palette, color: TestColor) returns result: Palette =
+        imports (Palette)
+        begin
+            return (value + Palette(color))
+        end Add
+
+    procedure Copy(var destination: Bits, readonly source: Alias) =
+        begin
+            destination := source
+        end Copy
+
+    initially imports (Palette, Bits, Alias, Copy, Add, green,
+        empty, full, primary, selected, shared, difference, changed, total, fixed)
+        begin
+            var first: Bits := selected
+            var second: Alias := Bits(all)
+            Copy(second, first)
+            assert (first = second and first <= second and second >= first)
+            assert (empty <= primary and primary <= full)
+            assert (Add(primary, green) = full)
+            assert (0 in shared and -5 not in difference)
+            assert (0 not in changed and 65 in total and 130 in fixed)
+            assert (1 in Bits(1, 2) + Bits(3) and 2 not in Bits())
+            for color in primary; loop
+                assert (color in full)
+            end loop
+        end start
+end Main

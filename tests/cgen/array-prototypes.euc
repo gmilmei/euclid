@@ -1,0 +1,25 @@
+type Main = module
+    imports (var IO)
+    type Vector(length: Integer) = array 1 .. length of SignedInt
+    type TestMatrix(rows, columns: Integer) = array 1 .. rows of Vector(columns)
+    function make returns makeResult: TestMatrix(2, 2) =
+        imports (TestMatrix)
+        begin
+            const initial: TestMatrix(2, 2) := ((7, 14), (21, 42))
+            return (initial)
+        end make
+    procedure double(var values: Vector(2)) =
+        begin
+            for index in 1 .. 2 loop
+                values(index) := values(index) * 2
+            end loop
+        end double
+    initially
+        imports (var IO, TestMatrix, make, double)
+        begin
+            var values: TestMatrix(2, 2) := make
+            IO.Write(values(2)(2), ' ')
+            double(values(2))
+            IO.WriteLn(values(2)(2))
+        end start
+end Main

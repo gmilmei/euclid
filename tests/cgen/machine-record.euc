@@ -1,0 +1,15 @@
+type Main = machine dependent module
+    type TestR = machine dependent record
+        var low(at 0 bits 0 .. 2): 0 .. 7 := 3
+        var high(at 0 bits 3 .. 7): -16 .. 15 := -7
+        var word(at 1): SignedInt := 42
+    end TestR
+    initially imports (TestR) begin
+        var value: TestR
+        assert (value.low = 3 and value.high = -7 and value.word = 42)
+        value.low := 5
+        assert (value.high = -7)
+        value.high := -16
+        assert (value.low = 5 and value.high = -16)
+    end start
+end Main

@@ -1,0 +1,20 @@
+include Pipeline from 'pipeline.euc'
+
+type Main = module
+    imports (Pipeline, var IO)
+
+    function Build(seed, count: Integer)
+        returns result: Pipeline(seed).TestItem(count) = begin
+    end Build
+
+    function Forward(forwardSeed, count: Integer)
+        returns result: Pipeline(forwardSeed).TestItem(count) = imports (Build) begin
+        return (Build(forwardSeed, count))
+    end Forward
+
+    initially imports (Pipeline, Build, Forward, var IO) begin
+        var input: SignedInt := 21
+        const seed := input
+        IO.WriteLn(Forward(seed, 3).Read)
+    end start
+end Main

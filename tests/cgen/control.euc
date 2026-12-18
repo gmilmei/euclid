@@ -1,0 +1,20 @@
+type Main = module
+    function sum(n: Integer) returns result: SignedInt =
+        begin
+            result := 0
+            for i in 1 .. n loop
+                result := result + i
+            end loop
+        end sum
+    initially
+        imports (sum)
+        begin
+            var answer: SignedInt := sum(5)
+            case answer of
+                0 => assert (false) end 0
+                1 .. 14 => assert (false) end 1
+                15 => assert (true) end 15
+                otherwise => assert (false)
+            end case
+        end start
+end Main

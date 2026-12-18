@@ -1,0 +1,37 @@
+type Main = module imports (var IO, RealMath)
+initially imports (var IO, RealMath) begin
+  var text: IO.TextFile
+  var binary: IO.BinaryFile
+  var state: IO.Status
+  var value: Real := 42.0
+  text.OpenWrite('real.txt', state)
+  text.WriteField(1.25, 8, state)
+  assert (state.kind = IO.Ok)
+  text.Write(' invalid 1e9999', state)
+  text.Close(state)
+  text.OpenRead('real.txt', state)
+  text.Read(value, state)
+  assert (state.kind = IO.Ok and value = 1.25)
+  text.Read(value, state)
+  assert (state.kind = IO.InvalidData and value = 1.25)
+  text.Read(value, state)
+  assert (state.kind = IO.RangeError and value = 1.25)
+  text.Close(state)
+  binary.OpenWrite('real.bin', state)
+  binary.Write(-0.0, state)
+  binary.Write(1.25, state)
+  binary.Write(RealMath.NaN, state)
+  assert (state.kind = IO.Ok)
+  binary.Close(state)
+  binary.OpenRead('real.bin', state)
+  binary.Read(value, state)
+  assert (state.kind = IO.Ok and 1.0 / value = -RealMath.Infinity)
+  binary.Read(value, state)
+  assert (state.kind = IO.Ok and value = 1.25)
+  binary.Read(value, state)
+  assert (state.kind = IO.Ok and RealMath.IsNaN(value))
+  binary.Read(value, state)
+  assert (state.kind = IO.EndOfFile and RealMath.IsNaN(value))
+  binary.Close(state)
+  IO.WriteLn('ok')
+end start end Main

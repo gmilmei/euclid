@@ -1,0 +1,24 @@
+type Main = module imports (var IO)
+  initially imports (var IO) begin
+    type TestOuter(initial: SignedInt) = module
+        exports (:=, Make, TestChild with (:=, Read))
+      var number: SignedInt := initial
+      function Get returns result: SignedInt = imports (number)
+        begin
+          return (number)
+        end Get
+      type TestChild = module imports (Get) exports (:=, Read)
+        function Read returns result: SignedInt = imports (Get)
+          begin
+            return (Get)
+          end Read
+      end TestChild
+      function Make returns result: TestChild =
+        begin
+        end Make
+    end TestOuter
+    var owner: TestOuter(42)
+    const saved := owner.Make
+    IO.WriteLn(saved.Read)
+  end start
+end Main

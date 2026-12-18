@@ -1,0 +1,54 @@
+{Syntax coverage example. Names and types are intentionally unresolved.}
+include Runtime from 'runtime.euc';
+type Color = (red, green, blue);
+type Index = 1 .. 20;
+type Vector(n: Index) = pre (n > 0); packed array 1 .. n of SignedInt;
+type Packet = record
+    var data: Vector(10);
+    case tag default red of
+        red, green => var count: Index; end red;
+        blue => const empty := true; end blue;
+        otherwise => var other: Char;
+    end case;
+end Packet;
+type Storage = counted collection of Packet in zone;
+type Reference = ^objects;
+type Device = machine dependent record aligned mod 8
+    var status(at 0 bits 0 .. 7): Index;
+end Device;
+type Application = module
+    imports (readonly input) thus (const support);
+    exports (run);
+    checked
+    const title := 'Euclid $N';
+    const values: Vector(3) := (1, 2, 3);
+    var result: Index := 1;
+    converter convert(Integer) returns Index;
+    function twice(x: Index) returns value: Index =
+        pre (x > 0);
+        post (value > 0);
+        begin return (x * 2) end twice;
+    procedure run(var value: Index) =
+        begin
+            if value < 10 then
+                value := twice(value)
+            elseif value = 10 then
+                value := 1
+            else
+                value := value - 1
+            end if;
+            for i in Index; loop
+                IO.write(i)
+            end loop;
+            loop exit when value > 0 end loop;
+            case value of
+                1 => IO.write(title) end 1;
+                2 .. 20 => IO.write(value) end (2 .. 20);
+                otherwise => IO.write('other');
+            end case;
+            assert (value in Index)
+        end run;
+    initially begin run(result) end start;
+    invariant (result > 0);
+    finally begin IO.write(result) end finish;
+end Application

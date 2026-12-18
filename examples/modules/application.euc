@@ -1,0 +1,17 @@
+{ From the repository root: euclidc -I examples/modules this-file.euc }
+include Counter from 'counter.euc'
+
+type Main = module
+    imports (Counter, var IO)
+
+    initially
+        imports (Counter, var IO)
+    begin
+        var first: Counter
+        var second: Counter
+        first.Add(21)
+        first.Add(21)
+        second.Add(7)
+        IO.WriteLn(first.Read, ' ', second.Read)
+    end start
+end Main

@@ -1,0 +1,10 @@
+type Main = module imports (var IO)
+initially imports (var IO)
+begin
+  var number: Real := 1.5
+  var other: Real := -number * 2.0
+  assert (other = -3.0)
+  number := other / 2.0
+  IO.WriteLn(number)
+end start
+end Main

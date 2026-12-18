@@ -1,0 +1,17 @@
+type Main = module imports (var IO)
+var cells: checkable collection of SignedInt
+type TestOuter = module imports (var cells) exports (TestView with (var objects), var view)
+type TestView = module imports (var cells) exports (var objects)
+bind var objects to cells
+end TestView
+var view: TestView
+end TestOuter
+var first, second: TestOuter
+initially imports (first, second, var IO)
+begin
+var p: ^first.view.objects := first.view.objects.nil
+var q: ^second.view.objects := second.view.objects.nil
+p := q
+IO.WriteLn(42)
+end start
+end Main

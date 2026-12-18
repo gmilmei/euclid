@@ -1,0 +1,36 @@
+type Main = module
+    imports (var IO)
+    var serial: SignedInt := 0
+
+    type TestCell = module
+        imports (var serial, var IO)
+        exports (Read)
+        var number: SignedInt
+        function Read returns r: SignedInt = imports (number) begin
+            return (number)
+        end Read
+        initially imports (var serial, var number, var IO) begin
+            serial := serial + 1
+            number := serial
+            IO.WriteLn(number)
+        end start
+        invariant (number > 0)
+        finally imports (number, var IO) begin
+            IO.WriteLn(number)
+        end finish
+    end TestCell
+
+    procedure Early(n: Integer) = imports (TestCell) begin
+        var cells: array 1 .. n of TestCell
+        if n > 0 then
+            assert (cells(n).Read = n)
+            return
+        end if
+    end Early
+
+    initially imports (Early, var IO) begin
+        var input: SignedInt
+        IO.Read(input)
+        Early(input)
+    end start
+end Main

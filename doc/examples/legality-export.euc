@@ -1,0 +1,19 @@
+type Main = module
+    type Vector = array 1 .. 2 of SignedInt
+    const seed: Vector := (7, 8)
+
+    function NextIndex(value: SignedInt) returns answer: SignedInt =
+    begin
+        return(value + 1)
+    end NextIndex
+
+    initially imports(Vector, seed, NextIndex) begin
+        var input: SignedInt := 0
+        var values: Vector := seed
+        var take: Boolean := true
+        if take then
+            const result := values(NextIndex(input))
+            assert(result = 7)
+        end if
+    end start
+end Main

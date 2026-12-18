@@ -1,0 +1,7 @@
+type Main = module
+function run(n: Integer) returns result: SignedInt = begin type TestBox = module imports (n) exports (seed, var value, Add, Read, TestSeed) const seed := n var value: SignedInt := seed procedure Add(amount: Integer) = imports (var value) begin value := value + amount end Add function Read returns result: SignedInt = imports (value) begin return (value) end Read function TestSeed returns result: SignedInt = imports (seed) begin return (seed) end TestSeed invariant (value > seed) end TestBox var a: TestBox return (0) end run
+initially imports (run) begin
+assert (run(21) = 42) assert (run(42) = 84)
+end start
+
+end Main

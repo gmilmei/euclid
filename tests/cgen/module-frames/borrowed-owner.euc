@@ -1,0 +1,38 @@
+type TestLibrary(owner: Integer) = module
+  exports (var offset, TestKind with (Read, ReadOffset, ChangeOffset))
+  var offset: SignedInt := owner
+  type TestKind = module imports (var offset) exports (Read, ReadOffset, ChangeOffset)
+    var number: SignedInt := 21
+    function Read returns r: SignedInt = imports (number)
+    begin return (number) end Read
+    function ReadOffset returns r: SignedInt = imports (offset)
+    begin return (offset) end ReadOffset
+    procedure ChangeOffset(n: SignedInt) = imports (var offset)
+    begin offset := n end ChangeOffset
+  end TestKind
+end TestLibrary
+
+type Main = machine dependent module imports (TestLibrary, var systemZone)
+initially imports (TestLibrary, var systemZone)
+begin
+  var input: SignedInt := 21
+  const seed := input
+  const otherSeed := input
+  var first: TestLibrary(seed)
+  var second: TestLibrary(otherSeed)
+  var sources: counted collection of first.TestKind
+  var targets: counted collection of second.TestKind
+  type SourceRef = ^sources
+  type TargetRef = ^targets
+  converter TestView(SourceRef) returns TargetRef
+  var p: SourceRef := sources.nil
+  var q: TargetRef := targets.nil
+  sources.New(p)
+  q := TestView(p)
+  q^.ChangeOffset(9)
+  assert (first.offset = 9 and second.offset = 21 and q^.ReadOffset = 9)
+  p := sources.nil
+  assert (q^.Read = 21 and q^.ReadOffset = 9)
+  q := targets.nil
+end start
+end Main

@@ -1,0 +1,1 @@
+type Main = module imports (var IO) initially imports (var IO) begin IO.Write('a') IO.Write('b') IO.WriteLn end start end Main

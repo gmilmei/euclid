@@ -1,0 +1,38 @@
+type Main = machine dependent module imports (var systemZone)
+initially imports (var systemZone) begin
+not checked
+type TestZone = machine dependent module imports (var systemZone)
+exports (Block, var storageBlocks, Allocate, Deallocate, var allocations, var releases)
+type Block = record
+  var theStorage: StorageUnit
+  var reserve: array 1 .. 127 of StorageUnit
+end Block
+var storageBlocks: collection of Block
+var allocations, releases: UnsignedInt := 0
+procedure Allocate(size, alignment: UnsignedInt, var pointer: ^storageBlocks) =
+imports (var storageBlocks, var allocations, var systemZone)
+begin
+  assert (size <= 128 and alignment <= 8)
+  storageBlocks.New(pointer)
+  allocations := allocations + 1
+end Allocate
+procedure Deallocate(pointer: ^storageBlocks, size: UnsignedInt) =
+imports (var storageBlocks, var releases, var systemZone)
+begin
+  not checked
+  assert (size <= 128)
+  var released: ^storageBlocks := pointer
+  storageBlocks.Free(released)
+  releases := releases + 1
+end Deallocate
+end TestZone
+var zone: TestZone
+var cells: collection of SignedInt in zone
+var p: ^cells := cells.nil
+cells.New(p)
+p^ := 42
+assert (p^ = 42 and zone.allocations = 1)
+cells.Free(p)
+assert (zone.releases = 1)
+end start
+end Main

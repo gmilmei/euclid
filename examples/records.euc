@@ -1,0 +1,31 @@
+{ A parameterized record with a runtime-sized component and a saved value. }
+type Main = module
+    imports (var IO)
+
+    type Samples(length: Integer) = record
+        var values: array 1 .. length of SignedInt
+    end Samples
+
+    function Sum(data: Samples(5)) returns result: SignedInt =
+    begin
+        var total: SignedInt := 0
+        for index in data.values.IndexType loop
+            total := total + data.values(index)
+        end loop
+        return (total)
+    end Sum
+
+    initially
+        imports (Samples, Sum, var IO)
+    begin
+        var data: Samples(5)
+        for index in data.values.IndexType loop
+            data.values(index) := index * index
+        end loop
+        begin
+            const saved := data
+            data.values(1) := 100
+            IO.WriteLn('saved=', Sum(saved), ', changed=', Sum(data))
+        end
+    end start
+end Main

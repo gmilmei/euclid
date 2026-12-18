@@ -1,0 +1,18 @@
+type Main = module
+  type TestOuter(n: Integer) = record
+    const saved := n
+    var child: record
+      var value: SignedInt := saved
+    end record
+  end TestOuter
+  procedure Read(readonly value: TestOuter(parameter)) =
+  begin
+    assert (value.child.value = 21)
+  end Read
+initially imports (TestOuter, Read) begin
+  var input: SignedInt := 21
+  const seed := input
+  var item: TestOuter(seed)
+  Read(item)
+end start
+end Main

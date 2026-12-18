@@ -1,0 +1,64 @@
+type Store(n: Integer) = module
+    exports (:=, TestV with (:=, IndexType), Make, Size, Metadata, Read)
+
+    type TestV(k: Integer) = array 1 .. 2 of SignedInt
+
+    function Size returns r: SignedInt = imports (n) begin
+        return (n)
+    end Size
+
+    function Make returns r: array 1 .. Size of SignedInt =
+        imports (Size) begin
+        for i in r.IndexType loop
+            r(i) := i * 2
+        end loop
+    end Make
+
+    function Metadata returns r: TestV(n) = imports (n) begin
+        r(1) := 21
+        r(2) := 42
+    end Metadata
+
+    function Read(data: TestV(parameter)) returns r: SignedInt = begin
+        return (data.k)
+    end Read
+end Store
+
+type Main = module
+    imports (Store, var IO)
+
+    function Build(n: Integer) returns r: Store(n) = begin
+    end Build
+
+    initially imports (Store, Build, var IO) begin
+        var input: SignedInt
+        IO.Read(input)
+        begin
+            const saved := Build(input)
+            const other := Build(5)
+            var copy: saved.ItsType
+            copy := saved
+            begin
+                const values := copy.Make
+                const more := other.Make
+                const metadata := copy.Metadata
+
+                function Inspect returns r: SignedInt = imports (saved) begin
+                    const a := saved.Make
+                    return (a.IndexType.last)
+                end Inspect
+
+                assert (values.IndexType.last = input and Inspect = input)
+                assert (more.IndexType.last = 5 and more(5) = 10)
+                assert (copy.Read(metadata) = input and metadata(2) = 42)
+                if input > 0 then
+                    assert (values(input) = input * 2)
+                else
+                    assert (values.size = 0)
+                end if
+                IO.WriteLn(Inspect)
+                IO.WriteLn(copy.Read(metadata))
+            end
+        end
+    end start
+end Main

@@ -1,0 +1,7 @@
+type Main = module imports (var systemZone)
+
+initially imports (var systemZone) begin
+checked var cells: counted 2 collection of SignedInt pervasive type TestLink = ^cells var p: TestLink := cells.nil const empty: TestLink := cells.nil type TestBox = module imports (empty, TestLink) exports (:=, =, var data) var data: TestLink := empty end TestBox type TestR = record var item: TestBox end TestR cells.New(p) p^ := 42 begin var a,b: TestR a.item.data := p begin checked b := a end assert (b.item.data^ = 42 and p^.refCount = 3) end assert (p^.refCount = 1)
+end start
+
+end Main

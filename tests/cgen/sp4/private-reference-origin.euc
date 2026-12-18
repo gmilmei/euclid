@@ -1,0 +1,34 @@
+{ A private stored import must keep its origin through closed relay routines. }
+type Main = module imports (var IO, var systemZone)
+ type TestPool = module imports (var systemZone) exports (var cells, var link)
+  var cells: checkable collection of SignedInt
+  var link: ^cells := cells.nil
+  initially imports (var cells, var link, var systemZone) begin
+   cells.New(link) link^ := 42
+  end start
+ end TestPool
+ var pools: array 1 .. 2 of TestPool
+ initially imports (TestPool, var pools, var IO, var systemZone) begin
+  var first: SignedInt := 1
+  var second: SignedInt := 1
+  begin
+   bind (var selectedReceiver to pools(first), var selectedItem to pools(second).link^)
+   type TestInspector = module imports (TestPool, var selectedItem)
+    exports (Inspect)
+    procedure Inspect(var whole: TestPool) =
+     imports (TestPool, var selectedItem) begin selectedItem := 43 end Inspect
+   end TestInspector
+   var inspector: TestInspector
+   procedure Relay(var whole: TestPool) = imports (TestPool, inspector)
+    begin inspector.Inspect(whole) end Relay
+   procedure RelayAgain(var whole: TestPool) = imports (TestPool, Relay)
+    begin Relay(whole) end RelayAgain
+   procedure RelayThird(var whole: TestPool) = imports (TestPool, RelayAgain)
+    begin RelayAgain(whole) end RelayThird
+   second := 3 - second
+   RelayThird(selectedReceiver)
+   IO.WriteLn(selectedItem)
+  end
+  pools(1).cells.Free(pools(1).link) pools(2).cells.Free(pools(2).link)
+ end start
+end Main

@@ -1,0 +1,7 @@
+type Main = module imports (var systemZone)
+
+initially imports (var systemZone) begin
+checked var cells: counted 3 collection of SignedInt type TestLink = ^cells var p: TestLink := cells.nil function TestCopy(value: TestLink) returns result: TestLink = begin return (value) end TestCopy cells.New(p) begin const seed := p type TestR = record var data: TestLink := TestCopy(seed) end TestR var a: TestR end
+end start
+
+end Main

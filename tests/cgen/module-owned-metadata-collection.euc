@@ -1,0 +1,24 @@
+type Main = module imports (var systemZone, var IO)
+initially imports (var systemZone, var IO) begin
+  var input: SignedInt := 21
+  const startValue := input
+  type TestBox(seed: Integer) = module imports (var IO)
+    exports (Read, Set, TestWord)
+    type TestWord = SignedInt
+    var number: TestWord := seed
+    function Read returns result: SignedInt = imports (number)
+    begin return (number) end Read
+    procedure Set(value: SignedInt) = imports (var number)
+    begin number := value end Set
+    initially imports (var IO) begin IO.WriteLn(1) end start
+    finally imports (number, var IO) begin IO.WriteLn(number) end finish
+  end TestBox
+  var cells: counted collection of TestBox(startValue)
+  type TestRef = ^cells
+  var p: TestRef := cells.nil
+  cells.New(p)
+  p^.Set(42)
+  assert (p^.Read = 42)
+  p := cells.nil
+end start
+end Main

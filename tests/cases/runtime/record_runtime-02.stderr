@@ -1,0 +1,1 @@
+record-runtime.euc:17:9: error: scalar representation is outside the external module field type (value 42, range 0 .. 10)

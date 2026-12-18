@@ -1,0 +1,12 @@
+include Helper from 'helper.euc'
+type Library = module
+    imports (Helper)
+    exports (use)
+    procedure use =
+        imports (Helper)
+        begin
+            Helper.run
+        end use
+end Library
+type Unselected = module
+end Unselected

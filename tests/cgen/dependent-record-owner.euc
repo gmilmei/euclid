@@ -1,0 +1,28 @@
+type TestHolder(seed, count: Integer) = module
+    exports (:=, Payload with (:=, tag, var number, var values))
+    type Payload = record
+        const tag := seed
+        var number: SignedInt := seed
+        var values: array 1 .. count of SignedInt
+    end Payload
+end TestHolder
+
+type Main = module
+    imports (TestHolder)
+    initially imports (TestHolder) begin
+        function Make(seed, count: Integer) returns result: TestHolder(seed, count) = begin
+        end Make
+        const owner := Make(42, 3)
+        procedure Inspect(context: TestHolder(42, 3), var value: context.Payload) =
+            imports (TestHolder) begin
+            assert (value.tag = 42 and value.number = 42)
+            value.values(3) := value.number
+            assert (value.values(3) = 42)
+        end Inspect
+        var data: owner.Payload
+        for index in 1 .. 3 loop data.values(index) := 0 end loop
+        Inspect(owner, data)
+        Inspect(owner, data)
+        assert (data.values(3) = 42)
+    end start
+end Main

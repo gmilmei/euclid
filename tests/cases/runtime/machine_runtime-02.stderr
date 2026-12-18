@@ -1,0 +1,2 @@
+machine-runtime.euc:17:9: error: machine record field is too small for its type (requires 16 bits, found 8) 'setBits'
+machine-runtime.euc:5:5: note: record field is declared here

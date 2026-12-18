@@ -1,0 +1,17 @@
+type TestCell = module
+    exports (:=, var value)
+    var value: SignedInt := 0
+end TestCell
+
+type Main = module imports (TestCell)
+    initially imports (TestCell) begin
+        function Make(n: Integer) returns r: array 1 .. n of TestCell =
+            imports (TestCell)
+            begin
+                for i in r.IndexType loop r(i).value := n end loop
+            end Make
+        const seed := Make(2)
+        const copy: seed.ItsType := Make(2)
+        assert (copy(2).value = 2)
+    end start
+end Main

@@ -1,0 +1,7 @@
+type Main = module
+
+initially begin
+var input: SignedInt := 2 const n := input type TestR = record var data: array 1 .. n of SignedInt end TestR const row: array 1 .. 2 of TestR := (((21, 42)), ((7, 14))) const matrix: array 1 .. 1 of array 1 .. 2 of TestR := (row) assert (matrix(1)(2).data(2) = 14)
+end start
+
+end Main

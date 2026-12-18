@@ -1,0 +1,7 @@
+type TestAliases = module exports (var alias, Read, Set) var data: array 1 .. 2 of SignedInt bind var alias to data(1) function Read returns r: SignedInt = imports (alias) begin return (alias) end Read procedure Set(n: Integer) = imports (var alias) begin alias := n end Set end TestAliases type Main = module imports (TestAliases)
+procedure SetBoth(var first, second: SignedInt) = begin first := 21 second := 42 end SetBoth
+initially imports (TestAliases, SetBoth) begin
+var a: TestAliases SetBoth(a.alias, a.alias)
+end start
+
+end Main

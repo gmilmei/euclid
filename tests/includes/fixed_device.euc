@@ -1,0 +1,8 @@
+type FixedDevice = machine dependent module
+    exports (var word)
+    var word (at 1073741824): SignedInt
+end FixedDevice
+
+type UnusedFixedDevice = machine dependent module
+    var word (at 1073741824): SignedInt
+end UnusedFixedDevice

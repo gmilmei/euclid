@@ -1,0 +1,2 @@
+record-runtime.euc:17:9: error: record constant component 'tag' differs from its type-defined value
+record-runtime.euc:3:5: note: constant record component is defined here

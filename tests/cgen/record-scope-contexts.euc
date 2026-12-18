@@ -1,0 +1,40 @@
+type Main = module
+    imports (var IO, var systemZone)
+    var cells: counted collection of SignedInt
+    pervasive type TestLink = ^cells
+
+    function Create(seed: TestLink) returns result: module
+        imports (seed, TestLink)
+        exports (:=, Make, TestChild with (:=, =, Read, var value))
+        type TestChild = module
+            imports (seed)
+            exports (:=, =, Read, var value)
+            var value: TestLink := seed
+            function Read returns readResult: SignedInt = imports (value) begin
+                return (value^)
+            end Read
+        end TestChild
+        function Make returns product: record
+            var item: TestChild
+            var stamp: SignedInt := 7
+        end record = begin
+        end Make
+    end module = begin
+    end Create
+
+    initially imports (Create, var cells, TestLink, var IO, var systemZone) begin
+        var pointer: TestLink := cells.nil
+        cells.New(pointer)
+        pointer^ := 42
+        begin
+            const saved := Create(pointer).Make
+            var fresh: saved.ItsType
+            const copy := saved
+            assert (saved.item.Read = 42 and fresh.item.Read = 42)
+            assert (copy.item.Read = 42 and copy.stamp = 7)
+            IO.WriteLn(pointer^.refCount)
+        end
+        assert (pointer^.refCount = 1)
+        IO.WriteLn(pointer^.refCount)
+    end start
+end Main

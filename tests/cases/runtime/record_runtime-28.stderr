@@ -1,0 +1,2 @@
+record-runtime.euc:17:9: error: record value requires an identical runtime type: subrange bounds differ
+record-runtime.euc:3:5: note: required record field 'count' is declared here

@@ -1,0 +1,7 @@
+type TestAliases = module exports (var alias, Read, Set) var value: SignedInt bind var alias to value function Read returns r: SignedInt = imports (alias) begin return (alias) end Read procedure Set(n: Integer) = imports (var alias) begin alias := n end Set end TestAliases type Main = module imports (TestAliases)
+
+initially imports (TestAliases) begin
+var a: TestAliases assert (a.alias = 42)
+end start
+
+end Main

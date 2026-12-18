@@ -1,0 +1,28 @@
+type Main = module
+    imports (var IO)
+    function calculate(seed: Integer) returns result: SignedInt =
+        begin
+            function addSeed(value: Integer) returns addSeedResult: SignedInt =
+                imports (seed)
+                begin
+                    return (value + seed)
+                end addSeed
+            type TestPoint = record
+                var x: SignedInt := addSeed(0)
+                var y: SignedInt := addSeed(x)
+            end TestPoint
+            function create(length: Integer)
+                returns createResult: array 1 .. length of TestPoint =
+                begin
+                end create
+            const points := create(2)
+            return (points(2).y)
+        end calculate
+    initially
+        imports (var IO, calculate)
+        begin
+            var input: SignedInt
+            IO.Read(input)
+            IO.WriteLn(calculate(input), ' ', calculate(input + 1))
+        end start
+end Main
